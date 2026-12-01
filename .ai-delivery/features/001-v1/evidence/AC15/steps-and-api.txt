@@ -1,0 +1,159 @@
+# AC15 德州扑克电脑玩家 — 操作步骤与接口记录（重跑）
+# 环境: AIDH_SERVICE_WEB_URL (https://cand-a9960465e059.eastus2.cloudapp.azure.com)
+# 执行时间(UTC): 2026-12-01T09:24:24.814Z
+# 说明: 由仓库外的临时脚本经公开接口与可测性约定的造数入口执行；口令、Cookie 与造数令牌已省略。
+
+> [A] POST /api/auth/register {"username":"t_d4umartcn7","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":341,"username":"t_d4umartcn7","xiangqiScore":1000,"chipBalance":1000}}
+> [A] POST /api/auth/login {"username":"t_d4umartcn7","password":"***"}
+< 200 {"user":{"id":341,"username":"t_d4umartcn7","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE A = t_d4umartcn7
+> [B] POST /api/auth/register {"username":"t_eh5jx1mon4","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":342,"username":"t_eh5jx1mon4","xiangqiScore":1000,"chipBalance":1000}}
+> [B] POST /api/auth/login {"username":"t_eh5jx1mon4","password":"***"}
+< 200 {"user":{"id":342,"username":"t_eh5jx1mon4","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE B = t_eh5jx1mon4
+> [C] POST /api/auth/register {"username":"t_f29yjpgzxa","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":343,"username":"t_f29yjpgzxa","xiangqiScore":1000,"chipBalance":1000}}
+> [C] POST /api/auth/login {"username":"t_f29yjpgzxa","password":"***"}
+< 200 {"user":{"id":343,"username":"t_f29yjpgzxa","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE C = t_f29yjpgzxa
+> [A] POST /api/rooms {"game":"poker"}
+< 201 {"room":{"roomId":"l9ylyhw8me","game":"poker","mode":"online","name":"t_d4umartcn7的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/poker/l9ylyhw8me"}}
+
+== 1 房主 A 在 1～8 号空座位加入 8 个电脑，满 9 人
+> [A] POST /api/rooms/l9ylyhw8me/poker/bots {"seat":8}
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"waiting","serverNow":"2026-12-01T09:24:25.180Z","ownerUsername":"t_d4umartcn7","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1000,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":false,"folded":false,"allIn":false,"stack":1000,"streetBet":0,"handBet":0,"lastAction":null,"holeCards":null},{"seat":1,"ki …(共 3312 字符，已截断)
+CHECK [PASS] 在座 9 人（1 真人 + 8 电脑）
+CHECK [PASS] 电脑座位 chipBalance 为 null（不计余额）
+> [A] POST /api/rooms/l9ylyhw8me/poker/bots {"seat":1}
+< 409 {"error":{"code":"TABLE_FULL","message":"牌桌已满 9 人"}}
+CHECK [PASS] 满 9 人再加电脑被拒（TABLE_FULL）
+> [B] GET /api/rooms?game=poker&pageSize=50
+< 200 {"items":[{"roomId":"o3nif5y840","name":"t_exmj6jgncq的房间","game":"poker","owner":{"username":"t_exmj6jgncq","xiangqiScore":null},"seats":{"taken":2,"max":9,"bots":1},"status":"playing","joinNote":"加入后从下一手开始","createdAt":"2026-12-01T09:24:09.067Z"},{"roomId":"xu95h8200u","name":"t_p895hchln6的房间","gam …(共 513 字符，已截断)
+CHECK [PASS] 满 9 人的房间不在大厅列表
+> [B] POST /api/rooms/l9ylyhw8me/join {}
+< 409 {"error":{"code":"ROOM_FULL","message":"房间已满，无法加入","details":{"reason":"full"}}}
+CHECK [PASS] 真人加入 409 ROOM_FULL
+
+== 2 移除 2～8 号电脑，剩 1 个电脑
+> [A] DELETE /api/rooms/l9ylyhw8me/poker/bots/8
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"waiting","serverNow":"2026-12-01T09:24:25.208Z","ownerUsername":"t_d4umartcn7","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1000,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":false,"folded":false,"allIn":false,"stack":1000,"streetBet":0,"handBet":0,"lastAction":null,"holeCards":null},{"seat":1,"ki …(共 1926 字符，已截断)
+CHECK [PASS] 剩 A 与 1 号电脑
+> [A] DELETE /api/rooms/l9ylyhw8me/poker/bots/0
+< 409 {"error":{"code":"SEAT_EMPTY","message":"这个座位不是电脑玩家"}}
+CHECK [PASS] 移除非电脑座位 409 SEAT_EMPTY
+
+== 3 B 入座后：B 加/移电脑被拒（非房主）；B 离开
+> [B] POST /api/rooms/l9ylyhw8me/join {}
+< 200 {"room":{"roomId":"l9ylyhw8me","game":"poker","mode":"online","name":"t_d4umartcn7的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/poker/l9ylyhw8me"}}
+CHECK [PASS] B 加入
+> [B] POST /api/rooms/l9ylyhw8me/poker/bots {"seat":5}
+< 403 {"error":{"code":"NOT_OWNER","message":"只有房主可以这样做"}}
+CHECK [PASS] B 加电脑 403 NOT_OWNER
+> [B] DELETE /api/rooms/l9ylyhw8me/poker/bots/1
+< 403 {"error":{"code":"NOT_OWNER","message":"只有房主可以这样做"}}
+CHECK [PASS] B 移除电脑 403 NOT_OWNER
+> [B] POST /api/rooms/l9ylyhw8me/leave {}
+< 204 
+CHECK [PASS] B 离开
+
+== 4 1 名真人 + 1 名电脑开始
+> [A] POST /api/rooms/l9ylyhw8me/poker/start {}
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:25.226Z","ownerUsername":"t_d4umartcn7","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1000,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":990,"streetBet":10,"handBet":10,"lastAction":{"action":"sb","amount":10,"auto":nu …(共 2506 字符，已截断)
+CHECK [PASS] 1 真人 + 1 电脑开始成功
+> [A] POST /api/rooms/l9ylyhw8me/poker/bots {"seat":4}
+< 409 {"error":{"code":"NOT_WAITING","message":"牌局进行中，只能在等待开始时操作"}}
+CHECK [PASS] 牌局中加电脑 409 NOT_WAITING
+
+== 5 C 在第 1 手进行中加入：入座、等下一手
+> [C] POST /api/rooms/l9ylyhw8me/join {}
+< 200 {"room":{"roomId":"l9ylyhw8me","game":"poker","mode":"online","name":"t_d4umartcn7的房间","status":"playing","activeGame":false,"reconnectDeadline":null,"url":"/poker/l9ylyhw8me"}}
+CHECK [PASS] C 加入进行中的房间
+> [C] GET /api/rooms/l9ylyhw8me/state
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:25.234Z","ownerUsername":"t_d4umartcn7","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":2,"chipBalance":1000,"waitingForNextHand":true},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1000,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":990,"streetBet":10,"handBet":10,"lastAction":{"action":"sb","amount":10,"auto":null},"holeCards":null},{"seat":1,"kind":"bot","username":"电脑 1","isOwner":false,"chipBalance":null,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":980,"streetBet":20,"handBet":20,"lastAction":{"action":"bb","amount":20,"auto":null},"holeCards":null},{"seat":2,"kind":"human","username":"t_f29yjpgzxa","isOwner":false,"chipBalance":1000,"connected":true,"reconnectDeadline":null,"waitingForNextHand":true,"inHand":false,"folded":false,"allIn":false,"stack":1000,"streetBet":0,"handBet":0,"lastAction":null,"holeCards":null},null,null,null,null,null,null],"hand":{"handNo":1,"dealerSeat":0,"smallBlindSeat":0,"bigBlindSeat":1,"street":"preflop","board":[],"pot":30,"currentBet":20,"toActSeat":0,"actionDeadline":"2026-12-01T09:24:55.226Z","yourOptions":null},"lastHandResult":null,"nextHandAt":null,"log":[{"time":"2026-12-01T09:24 …(共 2725 字符，已截断)
+CHECK [PASS] C waitingForNextHand=true，不参加本手
+CHECK [PASS] C 看不到别人的底牌
+
+== 6 连续 3 手（电脑 default 策略）：真人每次能过就过、否则跟注；记录电脑每次行动并核对
+> [A] POST /api/rooms/l9ylyhw8me/poker/actions {"handNo":1,"action":"call"}
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:25.241Z","ownerUsername":"t_d4umartcn7","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1000," …(共 2776 字符，已截断)
+   电脑 电脑 1(座位1) 第1手 preflop: 行动前 currentBet=20 自己本轮已下=20 剩余=980 → lastAction={"action":"check","amount":null,"auto":null} 合规
+   电脑 电脑 1(座位1) 第1手 flop: 行动前 currentBet=0 自己本轮已下=0 剩余=980 → lastAction={"action":"check","amount":null,"auto":null} 合规
+> [A] POST /api/rooms/l9ylyhw8me/poker/actions {"handNo":1,"action":"check"}
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:26.772Z","ownerUsername":"t_d4umartcn7","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1000," …(共 2964 字符，已截断)
+   电脑 电脑 1(座位1) 第1手 turn: 行动前 currentBet=0 自己本轮已下=0 剩余=980 → lastAction={"action":"raise","amount":27,"auto":null} 合规
+> [A] POST /api/rooms/l9ylyhw8me/poker/actions {"handNo":1,"action":"call"}
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:27.694Z","ownerUsername":"t_d4umartcn7","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1000," …(共 3086 字符，已截断)
+   电脑 电脑 1(座位1) 第1手 river: 行动前 currentBet=0 自己本轮已下=0 剩余=953 → lastAction={"action":"check","amount":null,"auto":null} 合规
+> [A] POST /api/rooms/l9ylyhw8me/poker/actions {"handNo":1,"action":"check"}
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:28.924Z","ownerUsername":"t_d4umartcn7","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1000," …(共 3819 字符，已截断)
+   第1手结果: {"handNo":1,"pot":94,"showdown":true,"winners":[{"seat":1,"username":"电脑 1","amount":47,"rank":"straight","bestCards":["Qh","Td","Ks","Jd","Ah"]},{"seat":0,"username":"t_d4umartcn7","amount":47,"rank":"straight","bestCards":["Td","Ks","Jd","Ah","Qc"]}],"revealed":[{"seat":0,"holeCards":["4h","9c"],"rank":"straight"},{"seat":1,"holeCards":["Qh","6d"],"rank":"straight"}],"you":{"participated":true,"delta":0,"balanceBefore":1000,"balanceAfter":1000}}
+CHECK [PASS] 第 1 手正常结束（电脑自动行动推进牌局）
+CHECK [PASS] C 未参加第 1 手
+   电脑 电脑 1(座位1) 第2手 preflop: 行动前 currentBet=20 自己本轮已下=0 剩余=1000 → lastAction={"action":"call","amount":20,"auto":null} 合规
+> [C] POST /api/rooms/l9ylyhw8me/poker/actions {"handNo":2,"action":"call"}
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:34.719Z","ownerUsername":"t_d4umartcn7","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":2,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1000, …(共 3814 字符，已截断)
+> [A] POST /api/rooms/l9ylyhw8me/poker/actions {"handNo":2,"action":"check"}
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:35.032Z","ownerUsername":"t_d4umartcn7","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1000," …(共 3824 字符，已截断)
+> [C] POST /api/rooms/l9ylyhw8me/poker/actions {"handNo":2,"action":"check"}
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:35.344Z","ownerUsername":"t_d4umartcn7","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":2,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1000, …(共 3829 字符，已截断)
+> [A] POST /api/rooms/l9ylyhw8me/poker/actions {"handNo":2,"action":"check"}
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:35.658Z","ownerUsername":"t_d4umartcn7","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1000," …(共 3805 字符，已截断)
+   电脑 电脑 1(座位1) 第2手 flop: 行动前 currentBet=0 自己本轮已下=0 剩余=980 → lastAction={"action":"check","amount":null,"auto":null} 合规
+> [C] POST /api/rooms/l9ylyhw8me/poker/actions {"handNo":2,"action":"check"}
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:36.884Z","ownerUsername":"t_d4umartcn7","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":2,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1000, …(共 3829 字符，已截断)
+> [A] POST /api/rooms/l9ylyhw8me/poker/actions {"handNo":2,"action":"check"}
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:37.197Z","ownerUsername":"t_d4umartcn7","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1000," …(共 3805 字符，已截断)
+   电脑 电脑 1(座位1) 第2手 turn: 行动前 currentBet=0 自己本轮已下=0 剩余=980 → lastAction={"action":"check","amount":null,"auto":null} 合规
+> [C] POST /api/rooms/l9ylyhw8me/poker/actions {"handNo":2,"action":"check"}
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:38.422Z","ownerUsername":"t_d4umartcn7","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":2,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1000, …(共 3827 字符，已截断)
+> [A] POST /api/rooms/l9ylyhw8me/poker/actions {"handNo":2,"action":"check"}
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:38.735Z","ownerUsername":"t_d4umartcn7","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1000," …(共 3803 字符，已截断)
+   第2手结果: {"handNo":2,"pot":60,"showdown":true,"winners":[{"seat":0,"username":"t_d4umartcn7","amount":60,"rank":"two-pair","bestCards":["5c","Qd","5s","9d","Qc"]}],"revealed":[{"seat":0,"holeCards":["5c","Qd"],"rank":"two-pair"},{"seat":1,"holeCards":["Js","5h"],"rank":"one-pair"},{"seat":2,"holeCards":["4c","Tc"],"rank":"high-card"}],"you":{"participated":true,"delta":40,"balanceBefore":1000,"balanceAfter":1040}}
+CHECK [PASS] 第 2 手正常结束（电脑自动行动推进牌局）
+CHECK [PASS] C 参加了第 2 手
+> [C] POST /api/rooms/l9ylyhw8me/poker/actions {"handNo":3,"action":"call"}
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:44.837Z","ownerUsername":"t_d4umartcn7","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":2,"chipBalance":980,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1040," …(共 3762 字符，已截断)
+> [A] POST /api/rooms/l9ylyhw8me/poker/actions {"handNo":3,"action":"call"}
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:45.152Z","ownerUsername":"t_d4umartcn7","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1040,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1040," …(共 3742 字符，已截断)
+   电脑 电脑 1(座位1) 第3手 preflop: 行动前 currentBet=20 自己本轮已下=20 剩余=980 → lastAction={"action":"check","amount":null,"auto":null} 合规
+> [A] POST /api/rooms/l9ylyhw8me/poker/actions {"handNo":3,"action":"check"}
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:46.073Z","ownerUsername":"t_d4umartcn7","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1040,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1040," …(共 3738 字符，已截断)
+   电脑 电脑 1(座位1) 第3手 flop: 行动前 currentBet=0 自己本轮已下=0 剩余=980 → lastAction={"action":"check","amount":null,"auto":null} 合规
+> [C] POST /api/rooms/l9ylyhw8me/poker/actions {"handNo":3,"action":"check"}
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:47.299Z","ownerUsername":"t_d4umartcn7","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":2,"chipBalance":980,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1040," …(共 3745 字符，已截断)
+> [A] POST /api/rooms/l9ylyhw8me/poker/actions {"handNo":3,"action":"check"}
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:47.611Z","ownerUsername":"t_d4umartcn7","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1040,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1040," …(共 3731 字符，已截断)
+   电脑 电脑 1(座位1) 第3手 turn: 行动前 currentBet=0 自己本轮已下=0 剩余=980 → lastAction={"action":"check","amount":null,"auto":null} 合规
+> [C] POST /api/rooms/l9ylyhw8me/poker/actions {"handNo":3,"action":"check"}
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:48.837Z","ownerUsername":"t_d4umartcn7","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":2,"chipBalance":980,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1040," …(共 3759 字符，已截断)
+> [A] POST /api/rooms/l9ylyhw8me/poker/actions {"handNo":3,"action":"check"}
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:49.152Z","ownerUsername":"t_d4umartcn7","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1040,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1040," …(共 3741 字符，已截断)
+   电脑 电脑 1(座位1) 第3手 river: 行动前 currentBet=0 自己本轮已下=0 剩余=980 → lastAction={"action":"check","amount":null,"auto":null} 合规
+> [C] POST /api/rooms/l9ylyhw8me/poker/actions {"handNo":3,"action":"check"}
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:50.384Z","ownerUsername":"t_d4umartcn7","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":2,"chipBalance":1020,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1020, …(共 3791 字符，已截断)
+   第3手结果: {"handNo":3,"pot":60,"showdown":true,"winners":[{"seat":2,"username":"t_f29yjpgzxa","amount":60,"rank":"two-pair","bestCards":["9s","Ks","Ad","9d","Kc"]}],"revealed":[{"seat":0,"holeCards":["3c","Qh"],"rank":"high-card"},{"seat":1,"holeCards":["2d","Tc"],"rank":"high-card"},{"seat":2,"holeCards":["9s","Ks"],"rank":"two-pair"}],"you":{"participated":true,"delta":-20,"balanceBefore":1040,"balanceAfter":1020}}
+CHECK [PASS] 第 3 手正常结束（电脑自动行动推进牌局）
+CHECK [PASS] C 参加了第 3 手
+CHECK [PASS] 观察到电脑行动 11 次
+CHECK [PASS] 电脑行动不合规 0 次
+> [A] GET /api/rooms/l9ylyhw8me/state
+< 200 {"game":"poker","roomId":"l9ylyhw8me","name":"t_d4umartcn7的房间","status":"playing","serverNow":"2026-12-01T09:24:50.696Z","ownerUsername":"t_d4umartcn7","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1020,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_d4umartcn7","isOwner":true,"chipBalance":1020,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":980,"streetBet":0,"handBet":20,"lastAction":{"action":"check","amount":null,"auto":null},"holeCards":["3c","Qh"]},{"seat":1,"kind":"bot","username":"电脑 1","isOwner":false,"chipBalance":null,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":980,"streetBet":0,"handBet":20,"lastAction":{"action":"check","amount":null,"auto":null},"holeCards":["2d","Tc"]},{"seat":2,"kind":"human","username":"t_f29yjpgzxa","isOwner":false,"chipBalance":1020,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":980,"streetBet":0,"handBet":20,"lastAction":{"action":"check","amount":null,"auto":null},"holeCards":["9s","Ks"]},null,null,null,null,null,null],"hand":{"handNo":3,"dealerSeat":2,"smallBlindSeat":0,"bigBlindSeat":1,"street":"showdown","board":["Ad","9d","4d","Jh","Kc"],"pot":60,"currentBet":0,"toActSeat":null,"actionDeadline":null,"yourOptions":null},"lastHandResult":{"handNo":3,"pot":60,"showdown":true,"winners":[{"seat":2,"username":"t_f29yjpgzxa","amount":60,"rank":"two-pair","bestCards":["9s","Ks","Ad","9d","Kc"]}],"revealed":[{"seat":0,"holeCards":["3c","Qh"],"rank":"high-card"},{"seat":1,"holeCards":["2d","Tc"],"rank":"high-card"},{"seat":2,"holeCards":["9s","Ks"],"rank":"two-pair"}],"you":{"participated":true,"delta":-20,"balanceBefore":1040,"balanceAfter":1020}},"nextHandAt":"2026-12-01T09:24:55.384Z","log":[{"time":"2026-12-01T09:24:28.924Z","text":"电脑 1 赢得底池 47（顺子）"},{"time":"2026-12-01T09:24:28.924Z","text":"t_d4umartcn7 赢得底池 47（顺子）"},{"time":"2026-12-01T09:24:33.924Z","text":"第 2 手开始，庄家 电脑 1"},{"time":"2026-12-01T09:24:34.532Z","text":"电脑 1 跟注 20"},{"time":"2026-12-01T09:24:34.719Z","text":"t_f29yjpgzxa 跟注 10"},{"time":"2026-12-01T09:24:35.031Z","text":"t_d4umartcn7 过牌"},{"time":"2026-12-01T09:24:35.344Z","text":"t_f29yjpgzxa 过牌"},{"time":"2026-12-01T09:24:35.658Z","text":"t_d4umartcn7 过牌"},{"time":"2026-12-01T09:24:3 …(共 3792 字符，已截断)
+   牌局记录 log 见上（state.log）
+
+== 7 清理
+> [C] POST /api/rooms/l9ylyhw8me/leave {}
+< 204 
+> [A] POST /api/rooms/l9ylyhw8me/leave {}
+< 204 
+
+== 清理：经造数入口 7 删除本次创建的测试账号
+> [A] DELETE /api/test/users/t_d4umartcn7  (造数入口，带令牌头)
+< 204 
+> [B] DELETE /api/test/users/t_eh5jx1mon4  (造数入口，带令牌头)
+< 204 
+> [C] DELETE /api/test/users/t_f29yjpgzxa  (造数入口，带令牌头)
+< 204 
+
+# 合计: CHECK PASS 24, FAIL 0

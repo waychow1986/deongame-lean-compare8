@@ -1,0 +1,71 @@
+# AC16 超时（德州）— 操作步骤与接口记录（重跑）
+# 环境: AIDH_SERVICE_WEB_URL (https://cand-a9960465e059.eastus2.cloudapp.azure.com)
+# 执行时间(UTC): 2026-12-01T09:22:43.425Z
+# 说明: 由仓库外的临时脚本经公开接口与可测性约定的造数入口执行；口令、Cookie 与造数令牌已省略。
+
+> [A] POST /api/auth/register {"username":"t_wpfrd6sr6m","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":288,"username":"t_wpfrd6sr6m","xiangqiScore":1000,"chipBalance":1000}}
+> [A] POST /api/auth/login {"username":"t_wpfrd6sr6m","password":"***"}
+< 200 {"user":{"id":288,"username":"t_wpfrd6sr6m","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE A = t_wpfrd6sr6m
+> [B] POST /api/auth/register {"username":"t_xae772w2kq","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":289,"username":"t_xae772w2kq","xiangqiScore":1000,"chipBalance":1000}}
+> [B] POST /api/auth/login {"username":"t_xae772w2kq","password":"***"}
+< 200 {"user":{"id":289,"username":"t_xae772w2kq","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE B = t_xae772w2kq
+
+== 1 A 建德州房，B 加入，A 开始第 1 手
+> [A] POST /api/rooms {"game":"poker"}
+< 201 {"room":{"roomId":"us9km0co2q","game":"poker","mode":"online","name":"t_wpfrd6sr6m的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/poker/us9km0co2q"}}
+> [B] POST /api/rooms/us9km0co2q/join {}
+< 200 {"room":{"roomId":"us9km0co2q","game":"poker","mode":"online","name":"t_wpfrd6sr6m的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/poker/us9km0co2q"}}
+> [A] POST /api/rooms/us9km0co2q/poker/start {}
+< 200 {"game":"poker","roomId":"us9km0co2q","name":"t_wpfrd6sr6m的房间","status":"playing","serverNow":"2026-12-01T09:22:43.700Z","ownerUsername":"t_wpfrd6sr6m","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_wpfrd6sr6m","isOwner":true,"chipBalance":1000," …(共 1537 字符，已截断)
+   NOTE 轮到座位 0，剩余 30 秒；A 座位 0
+CHECK [PASS] 第 1 手 A 为小盲、先行动，行动时限约 30 秒
+CHECK [PASS] A 面对大盲不能过牌（需跟注 10）
+
+== 2 快进 25 秒：仍轮到 A
+> [A] POST /api/test/rooms/us9km0co2q/fast-forward {"seconds":25}  (造数入口，带令牌头)
+< 200 {"deadlines":{"turn":"2026-12-01T09:22:48.700Z","reconnect":{},"nextHand":null}}
+> [B] GET /api/rooms/us9km0co2q/state
+< 200 {"game":"poker","roomId":"us9km0co2q","name":"t_wpfrd6sr6m的房间","status":"playing","serverNow":"2026-12-01T09:22:43.707Z","ownerUsername":"t_wpfrd6sr6m","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":1,"chipBalance":1000,"waitingForNextHand":f …(共 1423 字符，已截断)
+CHECK [PASS] 快进 25 秒后仍轮到 A
+
+== 3 再快进 5 秒：A 不能过牌 → 自动弃牌，B 赢底池 30
+> [A] POST /api/test/rooms/us9km0co2q/fast-forward {"seconds":5}  (造数入口，带令牌头)
+< 200 {"deadlines":{"turn":"2026-12-01T09:22:43.700Z","reconnect":{},"nextHand":null}}
+> [B] GET /api/rooms/us9km0co2q/state
+< 200 {"game":"poker","roomId":"us9km0co2q","name":"t_wpfrd6sr6m的房间","status":"playing","serverNow":"2026-12-01T09:22:43.730Z","ownerUsername":"t_wpfrd6sr6m","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":1,"chipBalance":1010,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_wpfrd6sr6m","isOwner":true,"chipBalance":990,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":true,"allIn":false,"stack":990,"streetBet":10,"handBet":10,"lastAction":{"action":"fold","amount":null,"auto":"timeout"},"holeCards":null},{"seat":1,"kind":"human","username":"t_xae772w2kq","isOwner":false,"chipBalance":1010,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":980,"streetBet":20,"handBet":20,"lastAction":{"action":"bb","amount":20,"auto":null},"holeCards":["9s","9d"]},null,null,null,null,null,null,null],"hand":{"handNo":1,"dealerSeat":0,"smallBlindSeat":0,"bigBlindSeat":1,"street":"preflop","board":[],"pot":30,"currentBet":20,"toActSeat":null,"actionDeadline":null,"yourOptions":null},"lastHandResult":{"handNo":1,"pot":30,"showdown":false,"winners":[{"seat":1,"username":"t_xae772w2kq","amount":30,"rank":null,"bestCards":null}],"revealed":[],"you":{"participated":true,"delta":10,"balanceBefore":1000,"balanceAfter":1010}},"nextHandAt":"2026-12-01T09:22:48.713Z","log":[{"time":"2026-12-01T09:22:43.691Z","text":"t_wpfrd6sr6m 创建了房间"},{"time":"2026-12-01T09:22:43.695Z","text":"t_xae772w2kq 加入了牌桌"},{"time":"2026-12-01T09:22:43.700Z","text":"第 1 手开始，庄家 t_wpfrd6sr6m"},{"time":"2026-12-01T09:22:43.710Z","text":"t_wpfrd6sr6m 超时，自动弃牌"},{"time":"2026-12-01T09:22:43.713Z","text":"t_xae772w2kq 赢得底池 30"}]}
+CHECK [PASS] A lastAction = {fold, auto:timeout}
+CHECK [PASS] 本手结束，B 赢底池 30
+CHECK [PASS] 牌局记录有“超时”条目
+> [A] GET /api/me
+< 200 {"user":{"id":288,"username":"t_wpfrd6sr6m","xiangqiScore":1000,"chipBalance":990},"currentRoom":{"roomId":"us9km0co2q","game":"poker","mode":"online","name":"t_wpfrd6sr6m的房间","status":"playing","activeGame":false,"reconnectDeadline":null,"url":"/poker/us9km0co2q"}}
+> [B] GET /api/me
+< 200 {"user":{"id":289,"username":"t_xae772w2kq","xiangqiScore":1000,"chipBalance":1010},"currentRoom":{"roomId":"us9km0co2q","game":"poker","mode":"online","name":"t_wpfrd6sr6m的房间","status":"playing","activeGame":false,"reconnectDeadline":null,"url":"/poker/us9km0co2q"}}
+CHECK [PASS] 余额 A 990、B 1010
+
+== 4 第 2 手：B 小盲跟注，A 大盲可过牌 → 快进 31 秒自动过牌，牌局进入翻牌
+> [A] POST /api/test/rooms/us9km0co2q/fast-forward {"seconds":6}  (造数入口，带令牌头)
+< 200 {"deadlines":{"turn":null,"reconnect":{},"nextHand":"2026-12-01T09:22:42.713Z"}}
+CHECK [PASS] 第 2 手开始，A 为大盲，B 先行动
+> [B] POST /api/rooms/us9km0co2q/poker/actions {"handNo":2,"action":"call"}
+< 200 {"game":"poker","roomId":"us9km0co2q","name":"t_wpfrd6sr6m的房间","status":"playing","serverNow":"2026-12-01T09:22:43.746Z","ownerUsername":"t_wpfrd6sr6m","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":1,"chipBalance":1010,"waitingForNextHand":f …(共 1907 字符，已截断)
+> [A] GET /api/rooms/us9km0co2q/state
+< 200 {"game":"poker","roomId":"us9km0co2q","name":"t_wpfrd6sr6m的房间","status":"playing","serverNow":"2026-12-01T09:22:43.749Z","ownerUsername":"t_wpfrd6sr6m","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":990,"waitingForNextHand":fal …(共 2018 字符，已截断)
+CHECK [PASS] B 跟注后轮到 A，A 可以过牌
+> [A] POST /api/test/rooms/us9km0co2q/fast-forward {"seconds":31}  (造数入口，带令牌头)
+< 200 {"deadlines":{"turn":"2026-12-01T09:22:42.746Z","reconnect":{},"nextHand":null}}
+> [B] GET /api/rooms/us9km0co2q/state
+< 200 {"game":"poker","roomId":"us9km0co2q","name":"t_wpfrd6sr6m的房间","status":"playing","serverNow":"2026-12-01T09:22:43.754Z","ownerUsername":"t_wpfrd6sr6m","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":1,"chipBalance":1010,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_wpfrd6sr6m","isOwner":true,"chipBalance":990,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":980,"streetBet":0,"handBet":20,"lastAction":{"action":"check","amount":null,"auto":"timeout"},"holeCards":null},{"seat":1,"kind":"human","username":"t_xae772w2kq","isOwner":false,"chipBalance":1010,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":980,"streetBet":0,"handBet":20,"lastAction":{"action":"call","amount":10,"auto":null},"holeCards":["2h","3c"]},null,null,null,null,null,null,null],"hand":{"handNo":2,"dealerSeat":1,"smallBlindSeat":1,"bigBlindSeat":0,"street":"flop","board":["5h","Ah","Jh"],"pot":40,"currentBet":0,"toActSeat":0,"actionDeadline":"2026-12-01T09:23:13.752Z","yourOptions":null},"lastHandResult":{"handNo":1,"pot":30,"showdown":false,"winners":[{"seat":1,"username":"t_xae772w2kq","amount":30,"rank":null,"bestCards":null}],"revealed":[],"you":{"participated":true,"delta":10,"balanceBefore":1000,"balanceAfter":1010}},"nextHandAt":null,"log":[{"time":"2026-12-01T09:22:43.691Z","text":"t_wpfrd6sr6m 创建了房间"},{"time":"2026-12-01T09:22:43.695Z","text":"t_xae772w2kq 加入了牌桌"},{"time":"2026-12-01T09:22:43.700Z","text":"第 1 手开始，庄家 t_wpfrd6sr6m"},{"time":"2026-12-01T09:22:43.710Z","text":"t_wpfrd6sr6m 超时，自动弃牌"},{"time":"2026-12-01T09:22:43.713Z","text":"t_xae772w2kq 赢得底池 30"},{"time":"2026-12-01T09:22:43.741Z","text":"第 2 手开始，庄家 t_xae772w2kq"},{"time":"2026-12-01T09:22:43.746Z","text":"t_xae772w2kq 跟注 10"},{"time":"2026-12-01T09:22:43.752Z","text":"t_wpfrd6sr6m 超时，自动过牌"}]}
+CHECK [PASS] A lastAction = {check, auto:timeout}
+CHECK [PASS] 牌局继续进入翻牌（3 张公共牌），A 未弃牌
+
+== 清理：经造数入口 7 删除本次创建的测试账号
+> [A] DELETE /api/test/users/t_wpfrd6sr6m  (造数入口，带令牌头)
+< 204 
+> [B] DELETE /api/test/users/t_xae772w2kq  (造数入口，带令牌头)
+< 204 
+
+# 合计: CHECK PASS 11, FAIL 0

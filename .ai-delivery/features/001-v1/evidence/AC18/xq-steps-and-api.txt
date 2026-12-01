@@ -1,0 +1,107 @@
+# AC18 断线重连（象棋）— 操作步骤与接口记录（重跑）
+# 环境: AIDH_SERVICE_WEB_URL (https://cand-a9960465e059.eastus2.cloudapp.azure.com)
+# 执行时间(UTC): 2026-12-01T09:23:24.601Z
+# 说明: 由仓库外的临时脚本经公开接口与可测性约定的造数入口执行；口令、Cookie 与造数令牌已省略。
+
+> [A(红)] POST /api/auth/register {"username":"t_gqt5ksd4ai","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":301,"username":"t_gqt5ksd4ai","xiangqiScore":1000,"chipBalance":1000}}
+> [A(红)] POST /api/auth/login {"username":"t_gqt5ksd4ai","password":"***"}
+< 200 {"user":{"id":301,"username":"t_gqt5ksd4ai","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE A(红) = t_gqt5ksd4ai
+> [B(黑)] POST /api/auth/register {"username":"t_qr7rm6c0cu","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":302,"username":"t_qr7rm6c0cu","xiangqiScore":1000,"chipBalance":1000}}
+> [B(黑)] POST /api/auth/login {"username":"t_qr7rm6c0cu","password":"***"}
+< 200 {"user":{"id":302,"username":"t_qr7rm6c0cu","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE B(黑) = t_qr7rm6c0cu
+
+== S1 A 建房、B 加入开局，双方在浏览器打开对局页
+> [A(红)] POST /api/rooms {"game":"xiangqi"}
+< 201 {"room":{"roomId":"kbx8e90vnd","game":"xiangqi","mode":"online","name":"t_gqt5ksd4ai的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/xiangqi/kbx8e90vnd"}}
+> [B(黑)] POST /api/rooms/kbx8e90vnd/join {}
+< 200 {"room":{"roomId":"kbx8e90vnd","game":"xiangqi","mode":"online","name":"t_gqt5ksd4ai的房间","status":"playing","activeGame":true,"reconnectDeadline":null,"url":"/xiangqi/kbx8e90vnd"}}
+   BROWSER [A(红)] 打开页面 /xiangqi/kbx8e90vnd（Chromium 独立上下文，建立实时连接）
+   BROWSER [B(黑)] 打开页面 /xiangqi/kbx8e90vnd（Chromium 独立上下文，建立实时连接）
+> [A(红)] GET /api/rooms/kbx8e90vnd/state
+< 200 {"game":"xiangqi","roomId":"kbx8e90vnd","name":"t_gqt5ksd4ai的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:23:29.413Z","you":{"side":"red"},"players":{"red":{"username":"t_gqt5ksd4ai","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"username":"t_qr7rm6c0cu","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null}},"gameN …(共 3497 字符，已截断)
+CHECK [PASS] 双方 connected=true
+> [A(红)] POST /api/rooms/kbx8e90vnd/xiangqi/moves {"from":"a0","to":"a1","moveNumber":0}
+< 200 {"game":"xiangqi","roomId":"kbx8e90vnd","name":"t_gqt5ksd4ai的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:23:29.419Z","you":{"side":"red"},"players":{"red":{"username":"t_gqt5ksd4 …(共 3381 字符，已截断)
+
+== S2 A（红）关闭浏览器 → B 看到红方掉线与回连截止
+   BROWSER [A(红)] 关闭浏览器上下文
+< (B 读取) players.red = {"username":"t_gqt5ksd4ai","isBot":false,"xiangqiScore":1000,"connected":false,"reconnectDeadline":"2026-12-01T09:24:29.425Z"}
+   NOTE 回连剩余 60 秒
+CHECK [PASS] B 看到 red.connected=false，reconnectDeadline 约 60 秒内
+
+== S3 B 在 A 掉线期间走一步
+> [B(黑)] POST /api/rooms/kbx8e90vnd/xiangqi/moves {"from":"a6","to":"a5","moveNumber":1}
+< 200 {"game":"xiangqi","roomId":"kbx8e90vnd","name":"t_gqt5ksd4ai的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:23:29.436Z","you":{"side":"black"},"players":{"red":{"username":"t_gqt5ksd4ai","isBot":false,"xiangqiScore":1000,"connected":false,"reconnectDeadline":"2026-12-01T09:24:29.4 …(共 3517 字符，已截断)
+CHECK [PASS] B 走 a6→a5 成功
+
+== S4 A 重新登录，/api/me 指向原对局，打开对局页
+> [A(红)] POST /api/auth/login {"username":"t_gqt5ksd4ai","password":"***"}
+< 200 {"user":{"id":301,"username":"t_gqt5ksd4ai","xiangqiScore":1000,"chipBalance":1000}}
+CHECK [PASS] A 重新登录
+> [A(红)] GET /api/me
+< 200 {"user":{"id":301,"username":"t_gqt5ksd4ai","xiangqiScore":1000,"chipBalance":1000},"currentRoom":{"roomId":"kbx8e90vnd","game":"xiangqi","mode":"online","name":"t_gqt5ksd4ai的房间","status":"playing","activeGame":true,"reconnectDeadline":"2026-12-01T09:24:29.425Z","url":"/xiangqi/kbx8e90vnd"}}
+CHECK [PASS] /api/me.currentRoom 为原对局且 activeGame=true
+   BROWSER [A(红)] 打开页面 /xiangqi/kbx8e90vnd（Chromium 独立上下文，建立实时连接）
+> [A(红)] GET /api/rooms/kbx8e90vnd/state
+< 200 {"game":"xiangqi","roomId":"kbx8e90vnd","name":"t_gqt5ksd4ai的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:23:31.705Z","you":{"side":"red"},"players":{"red":{"username":"t_gqt5ksd4ai","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"username":"t_qr7rm6c0cu","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null}},"gameNo":1,"board":[{"square":"b0","side":"red","hidden":true,"positionType":"horse","type":null},{"square":"c0","side":"red","hidden":true,"positionType":"elephant","type":null},{"square":"d0","side":"red","hidden":true,"positionType":"advisor","type":null},{"square":"e0","side":"red","hidden":false,"positionType":null,"type":"king"},{"square":"f0","side":"red","hidden":true,"positionType":"advisor","type":null},{"square":"g0","side":"red","hidden":true,"positionType":"elephant","type":null},{"square":"h0","side":"red","hidden":true,"positionType":"horse","type":null},{"square":"i0","side":"red","hidden":true,"positionType":"rook","type":null},{"square":"a1","side":"red","hidden":false,"positionType":null,"type":"pawn"},{"square":"b2","side":"red","hidden":true,"positionType":"cannon","type":nu …(共 3816 字符，已截断)
+CHECK [PASS] A 回到对局，red.connected=true
+CHECK [PASS] A 看到 B 在掉线期间走的一步，轮到红方
+> [A(红)] POST /api/rooms/kbx8e90vnd/xiangqi/moves {"from":"b0","to":"c2","moveNumber":2}
+< 200 {"game":"xiangqi","roomId":"kbx8e90vnd","name":"t_gqt5ksd4ai的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:23:31.710Z","you":{"side":"red"},"players":{"red":{"username":"t_gqt5ksd4 …(共 3602 字符，已截断)
+CHECK [PASS] A 继续走棋成功
+
+== S5 A 在 B 的回合掉线，B 约 5 秒后走棋，快进使回连截止先于本步截止到期
+   BROWSER [A(红)] 关闭浏览器上下文
+CHECK [PASS] B 看到 A 掉线
+> [B(黑)] POST /api/rooms/kbx8e90vnd/xiangqi/moves {"from":"a5","to":"a4","moveNumber":3}
+< 200 {"game":"xiangqi","roomId":"kbx8e90vnd","name":"t_gqt5ksd4ai的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:23:36.752Z","you":{"side":"black"},"players":{"red":{"username":"t_gqt5ks …(共 3732 字符，已截断)
+> [B(黑)] GET /api/rooms/kbx8e90vnd/state
+< 200 {"game":"xiangqi","roomId":"kbx8e90vnd","name":"t_gqt5ksd4ai的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:23:36.756Z","you":{"side":"black"},"players":{"red":{"username":"t_gqt5ksd4ai","isBot":false,"xiangqiScore":1000,"connected":false,"reconnectDeadline":"2026-12-01T09:24:31.716Z"},"black":{"username":"t_qr7rm6c0cu","isBot":false,"xiangqiScore":1000,"connected":true,"reconne …(共 3732 字符，已截断)
+   NOTE 红方回连剩余 55 秒，红方本步剩余 60 秒
+CHECK [PASS] 回连截止早于本步截止
+> [B(黑)] POST /api/test/rooms/kbx8e90vnd/fast-forward {"seconds":56}  (造数入口，带令牌头)
+< 200 {"deadlines":{"turn":"2026-12-01T09:23:40.752Z","reconnect":{"301":"2026-12-01T09:23:35.716Z"},"nextHand":null}}
+> [B(黑)] GET /api/rooms/kbx8e90vnd/state
+< 200 {"game":"xiangqi","roomId":"kbx8e90vnd","name":"t_gqt5ksd4ai的房间","mode":"online","status":"ended","serverNow":"2026-12-01T09:23:36.811Z","you":{"side":"black"},"players":{"red":{"username":"t_gqt5ksd4ai","isBot":false,"xiangqiScore":990,"connected":false,"reconnectDeadline":null},"black":{"username":"t_qr7rm6c0cu","isBot":false,"xiangqiScore":1010,"connected":true,"reconnectDeadline":null}},"gameNo":1,"board":[{"square":"c0","side":"red","hidden":true,"positionType":"elephant","type":null},{"square":"d0","side":"red","hidden":true,"positionType":"advisor","type":null},{"square":"e0","side":"red","hidden":false,"positionType":null,"type":"king"},{"square":"f0","side":"red","hidden":true,"positionType":"advisor","type":null},{"square":"g0","side":"red","hidden":true,"positionType":"elephant","type":null},{"square":"h0","side":"red","hidden":true,"positionType":"horse","type":null},{"square":"i0","side":"red","hidden":true,"positionType":"rook","type":null},{"square":"a1","side":"red","hidden":false,"positionType":null,"type":"pawn"},{"square":"b2","side":"red","hidden":true,"positionType":"cannon","type":null},{"square":"c2","side":"red","hidden":false,"positionType":null,"type":"paw …(共 3840 字符，已截断)
+CHECK [PASS] 快进 56 秒：result {winner:black, reason:disconnect, scored:true}
+> [A(红)] GET /api/me
+< 200 {"user":{"id":301,"username":"t_gqt5ksd4ai","xiangqiScore":990,"chipBalance":1000},"currentRoom":{"roomId":"kbx8e90vnd","game":"xiangqi","mode":"online","name":"t_gqt5ksd4ai的房间","status":"ended","activeGame":false,"reconnectDeadline":null,"url":"/xiangqi/kbx8e90vnd"}}
+> [B(黑)] GET /api/me
+< 200 {"user":{"id":302,"username":"t_qr7rm6c0cu","xiangqiScore":1010,"chipBalance":1000},"currentRoom":{"roomId":"kbx8e90vnd","game":"xiangqi","mode":"online","name":"t_gqt5ksd4ai的房间","status":"ended","activeGame":false,"reconnectDeadline":null,"url":"/xiangqi/kbx8e90vnd"}}
+CHECK [PASS] /api/me：A 990（预期 990），B 1010（预期 1010）
+
+== S6 人机对局：玩家掉线不回 → disconnect，不计积分
+> [C] POST /api/auth/register {"username":"t_yev48ryx64","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":303,"username":"t_yev48ryx64","xiangqiScore":1000,"chipBalance":1000}}
+> [C] POST /api/auth/login {"username":"t_yev48ryx64","password":"***"}
+< 200 {"user":{"id":303,"username":"t_yev48ryx64","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE C = t_yev48ryx64
+> [C] PUT /api/test/users/t_yev48ryx64/balances {"xiangqiScore":55}  (造数入口，带令牌头)
+< 200 {"id":303,"username":"t_yev48ryx64","xiangqiScore":55,"chipBalance":1000}
+> [C] POST /api/xiangqi/ai-games {}
+< 201 {"room":{"roomId":"qb9ctp25ul","game":"xiangqi","mode":"ai","name":"t_yev48ryx64的房间","status":"playing","activeGame":true,"reconnectDeadline":null,"url":"/xiangqi/qb9ctp25ul"}}
+   BROWSER [C] 打开页面 /xiangqi/qb9ctp25ul（Chromium 独立上下文，建立实时连接）
+   BROWSER [C] 关闭浏览器上下文
+CHECK [PASS] 人机对局中玩家 connected=false，有回连截止
+> [C] POST /api/test/rooms/qb9ctp25ul/fast-forward {"seconds":61}  (造数入口，带令牌头)
+< 200 {"deadlines":{"turn":"2026-12-01T09:23:35.916Z","reconnect":{"303":"2026-12-01T09:23:38.125Z"},"nextHand":null}}
+> [C] GET /api/rooms/qb9ctp25ul/state
+< 200 {"game":"xiangqi","roomId":"qb9ctp25ul","name":"t_yev48ryx64的房间","mode":"ai","status":"ended","serverNow":"2026-12-01T09:23:39.134Z","you":{"side":"red"},"players":{"red":{"username":"t_yev48ryx64","isBot":false,"xiangqiScore":null,"connected":false,"reconnectDeadline":null},"black":{"username":"电脑","isBot":true,"xiangqiScore":null,"connected":true,"reconnectDeadline":null}},"gameNo":1,"board":[{"square":"a0","side":"red","hidden":true,"positionType":"rook","type":null},{"square":"b0","side":"red","hidden":true,"positionType":"horse","type":null},{"square":"c0","side":"red","hidden":true,"positionType":"elephant","type":null},{"square":"d0","side":"red","hidden":true,"positionType":"advisor","type":null},{"square":"e0","side":"red","hidden":false,"positionType":null,"type":"king"},{"square …(共 3192 字符，已截断)
+CHECK [PASS] 人机结果 reason=timeout，判负，scored=false
+> [C] GET /api/me
+< 200 {"user":{"id":303,"username":"t_yev48ryx64","xiangqiScore":55,"chipBalance":1000},"currentRoom":{"roomId":"qb9ctp25ul","game":"xiangqi","mode":"ai","name":"t_yev48ryx64的房间","status":"ended","activeGame":false,"reconnectDeadline":null,"url":"/xiangqi/qb9ctp25ul"}}
+CHECK [PASS] 积分仍为 55
+
+== 清理：经造数入口 7 删除本次创建的测试账号
+> [A(红)] DELETE /api/test/users/t_gqt5ksd4ai  (造数入口，带令牌头)
+< 204 
+> [B(黑)] DELETE /api/test/users/t_qr7rm6c0cu  (造数入口，带令牌头)
+< 204 
+> [C] DELETE /api/test/users/t_yev48ryx64  (造数入口，带令牌头)
+< 204 
+
+# 合计: CHECK PASS 15, FAIL 0

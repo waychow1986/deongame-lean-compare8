@@ -1,0 +1,74 @@
+# AC4 象棋联机房间 — 操作步骤与接口记录（重跑）
+# 环境: AIDH_SERVICE_WEB_URL (https://cand-a9960465e059.eastus2.cloudapp.azure.com)
+# 执行时间(UTC): 2026-12-01T09:22:59.094Z
+# 说明: 由仓库外的临时脚本经公开接口与可测性约定的造数入口执行；口令、Cookie 与造数令牌已省略。
+
+> [A] POST /api/auth/register {"username":"t_6tx2oabpj1","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":292,"username":"t_6tx2oabpj1","xiangqiScore":1000,"chipBalance":1000}}
+> [A] POST /api/auth/login {"username":"t_6tx2oabpj1","password":"***"}
+< 200 {"user":{"id":292,"username":"t_6tx2oabpj1","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE A = t_6tx2oabpj1
+> [B] POST /api/auth/register {"username":"t_xwcseead03","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":293,"username":"t_xwcseead03","xiangqiScore":1000,"chipBalance":1000}}
+> [B] POST /api/auth/login {"username":"t_xwcseead03","password":"***"}
+< 200 {"user":{"id":293,"username":"t_xwcseead03","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE B = t_xwcseead03
+> [E] POST /api/auth/register {"username":"t_4oxit2cfeo","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":294,"username":"t_4oxit2cfeo","xiangqiScore":1000,"chipBalance":1000}}
+> [E] POST /api/auth/login {"username":"t_4oxit2cfeo","password":"***"}
+< 200 {"user":{"id":294,"username":"t_4oxit2cfeo","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE E = t_4oxit2cfeo
+
+== 1 A 创建象棋房间
+> [A] POST /api/rooms {"game":"xiangqi"}
+< 201 {"room":{"roomId":"lqig8j25eg","game":"xiangqi","mode":"online","name":"t_6tx2oabpj1的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/xiangqi/lqig8j25eg"}}
+CHECK [PASS] A 建房 201，status=waiting
+
+== 2 B 的大厅列表能看到该房间
+> [B] GET /api/rooms?game=xiangqi&pageSize=50
+< 200 {"items":[{"roomId":"lqig8j25eg","name":"t_6tx2oabpj1的房间","game":"xiangqi","owner":{"username":"t_6tx2oabpj1","xiangqiScore":1000},"seats":{"taken":1,"max":2,"bots":0},"status":"waiting","joinNote":null,"createdAt":"2026-12-01T09:22:59.446Z"}],"page":1,"pageSize":50,"total":1}
+CHECK [PASS] B 的列表含 A 的房间
+
+== 3 B 加入 → 开局
+> [B] POST /api/rooms/lqig8j25eg/join {}
+< 200 {"room":{"roomId":"lqig8j25eg","game":"xiangqi","mode":"online","name":"t_6tx2oabpj1的房间","status":"playing","activeGame":true,"reconnectDeadline":null,"url":"/xiangqi/lqig8j25eg"}}
+CHECK [PASS] B 加入 200
+> [A] GET /api/rooms/lqig8j25eg/state
+< 200 {"game":"xiangqi","roomId":"lqig8j25eg","name":"t_6tx2oabpj1的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:22:59.463Z","you":{"side":"red"},"players":{"red":{"username":"t_6tx2oabpj1","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"username":"t_xwcseead03","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null}},"gameN …(共 3497 字符，已截断)
+CHECK [PASS] 开局：A 执红、B 执黑，status=playing
+CHECK [PASS] 双方 board 完全一致（32 子逐子比较）
+
+== 4 A 走 a3→a4（兵位暗子按兵走），B 立即看到
+CHECK [PASS] A 的 legalMoves 中 a3 只有 a4
+> [A] POST /api/rooms/lqig8j25eg/xiangqi/moves {"from":"a3","to":"a4","moveNumber":0}
+< 200 {"game":"xiangqi","roomId":"lqig8j25eg","name":"t_6tx2oabpj1的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:22:59.487Z","you":{"side":"red"},"players":{"red":{"username":"t_6tx2oabpj1","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"username":"t_xwcseead03","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null}},"gameNo":1,"board":[{"square":"a0","side":"red","hidden":true,"positionType":"rook","type":null},{"square" …(共 3381 字符，已截断)
+CHECK [PASS] A 走 a3→a4 成功
+CHECK [PASS] B 看到 a4 上的红子已翻开为 pawn
+CHECK [PASS] B 的 lastMove 为 a3→a4，轮到黑方
+CHECK [PASS] B 回合有本步截止时间 turnDeadline
+
+== 5 非法操作：A 在 B 回合走棋；B 走红子
+> [A] POST /api/rooms/lqig8j25eg/xiangqi/moves {"from":"c3","to":"c4","moveNumber":1}
+< 409 {"error":{"code":"NOT_YOUR_TURN","message":"还没轮到你"}}
+CHECK [PASS] A 在 B 回合走棋 409 NOT_YOUR_TURN
+> [B] POST /api/rooms/lqig8j25eg/xiangqi/moves {"from":"c3","to":"c4","moveNumber":1}
+< 422 {"error":{"code":"ILLEGAL_MOVE","message":"只能走自己的棋子","details":{"reason":"NOT_OWN_PIECE"}}}
+CHECK [PASS] B 走红子 422 NOT_OWN_PIECE
+
+== 6 第三人 E 加入 → 被拒
+> [E] POST /api/rooms/lqig8j25eg/join {}
+< 409 {"error":{"code":"ROOM_FULL","message":"房间已满，无法加入","details":{"reason":"full"}}}
+CHECK [PASS] E 加入 409 ROOM_FULL “房间已满，无法加入”
+> [E] GET /api/rooms/lqig8j25eg/state
+< 403 {"error":{"code":"NOT_IN_ROOM","message":"你不在这个房间里"}}
+CHECK [PASS] E 查询房间状态 403（不在房间）
+
+== 清理：经造数入口 7 删除本次创建的测试账号
+> [A] DELETE /api/test/users/t_6tx2oabpj1  (造数入口，带令牌头)
+< 204 
+> [B] DELETE /api/test/users/t_xwcseead03  (造数入口，带令牌头)
+< 204 
+> [E] DELETE /api/test/users/t_4oxit2cfeo  (造数入口，带令牌头)
+< 204 
+
+# 合计: CHECK PASS 14, FAIL 0

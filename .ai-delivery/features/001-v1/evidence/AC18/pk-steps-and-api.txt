@@ -1,0 +1,80 @@
+# AC18 断线重连（德州）— 操作步骤与接口记录（重跑）
+# 环境: AIDH_SERVICE_WEB_URL (https://cand-a9960465e059.eastus2.cloudapp.azure.com)
+# 执行时间(UTC): 2026-12-01T09:23:39.149Z
+# 说明: 由仓库外的临时脚本经公开接口与可测性约定的造数入口执行；口令、Cookie 与造数令牌已省略。
+
+> [A] POST /api/auth/register {"username":"t_ku7okxlfnn","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":304,"username":"t_ku7okxlfnn","xiangqiScore":1000,"chipBalance":1000}}
+> [A] POST /api/auth/login {"username":"t_ku7okxlfnn","password":"***"}
+< 200 {"user":{"id":304,"username":"t_ku7okxlfnn","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE A = t_ku7okxlfnn
+> [B] POST /api/auth/register {"username":"t_tpby29txjx","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":305,"username":"t_tpby29txjx","xiangqiScore":1000,"chipBalance":1000}}
+> [B] POST /api/auth/login {"username":"t_tpby29txjx","password":"***"}
+< 200 {"user":{"id":305,"username":"t_tpby29txjx","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE B = t_tpby29txjx
+
+== S1 A 建德州房、加 1 个电脑（造数入口 5 设为 check-call）、B 加入，双方打开牌桌页，A 开始
+> [A] POST /api/rooms {"game":"poker"}
+< 201 {"room":{"roomId":"p18yg2jfex","game":"poker","mode":"online","name":"t_ku7okxlfnn的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/poker/p18yg2jfex"}}
+> [A] POST /api/rooms/p18yg2jfex/poker/bots {"seat":2}
+< 200 {"game":"poker","roomId":"p18yg2jfex","name":"t_ku7okxlfnn的房间","status":"waiting","serverNow":"2026-12-01T09:23:39.337Z","ownerUsername":"t_ku7okxlfnn","youAreOwner":true,"blinds":{"small":10,"big":20 …(共 1072 字符，已截断)
+> [A] PUT /api/test/rooms/p18yg2jfex/poker/bot-policy {"policy":"check-call"}  (造数入口，带令牌头)
+< 204 
+> [B] POST /api/rooms/p18yg2jfex/join {}
+< 200 {"room":{"roomId":"p18yg2jfex","game":"poker","mode":"online","name":"t_ku7okxlfnn的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/poker/p18yg2jfex"}}
+   BROWSER [A] 打开页面 /poker/p18yg2jfex（Chromium 独立上下文，建立实时连接）
+   BROWSER [B] 打开页面 /poker/p18yg2jfex（Chromium 独立上下文，建立实时连接）
+> [A] POST /api/rooms/p18yg2jfex/poker/start {}
+< 200 {"game":"poker","roomId":"p18yg2jfex","name":"t_ku7okxlfnn的房间","status":"playing","serverNow":"2026-12-01T09:23:43.818Z","ownerUsername":"t_ku7okxlfnn","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_ku7okxlfnn","isOwner":true,"chipBalance":1000,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":1000,"streetBet":0,"handBet":0,"lastAction":null,"holeCards":["Ts","3h"]},{"seat" …(共 1856 字符，已截断)
+   NOTE A 座位 0，第 1 手，轮到座位 0
+
+== S2 A 关闭浏览器 → B 看到 A 掉线
+   BROWSER [A] 关闭浏览器上下文
+< (B 读取) seats[A] = {"seat":0,"kind":"human","username":"t_ku7okxlfnn","isOwner":true,"chipBalance":1000,"connected":false,"reconnectDeadline":"2026-12-01T09:24:43.823Z","waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":1000,"streetBet":0,"handBet":0,"lastAction":null,"holeCards":null}
+CHECK [PASS] B 看到 A connected=false、回连截止约 60 秒
+
+== S3 A 重新登录回到牌桌，轮到 A 时行动
+> [A] POST /api/auth/login {"username":"t_ku7okxlfnn","password":"***"}
+< 200 {"user":{"id":304,"username":"t_ku7okxlfnn","xiangqiScore":1000,"chipBalance":1000}}
+CHECK [PASS] A 重新登录
+> [A] GET /api/me
+< 200 {"user":{"id":304,"username":"t_ku7okxlfnn","xiangqiScore":1000,"chipBalance":1000},"currentRoom":{"roomId":"p18yg2jfex","game":"poker","mode":"online","name":"t_ku7okxlfnn的房间","status":"playing","activeGame":true,"reconnectDeadline":"2026-12-01T09:24:43.823Z","url":"/poker/p18yg2jfex"}}
+CHECK [PASS] /api/me.currentRoom 为原牌桌、activeGame=true
+   BROWSER [A] 打开页面 /poker/p18yg2jfex（Chromium 独立上下文，建立实时连接）
+< (A 读取) seats[A] = {"seat":0,"kind":"human","username":"t_ku7okxlfnn","isOwner":true,"chipBalance":1000,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":1000,"streetBet":0,"handBet":0,"lastAction":null,"holeCards":["Ts","3h"]} hand={"handNo":1,"street":"preflop","board":[],"pot":30,"yourOptions":{"canFold":true,"canCheck":false,"callAmount":20,"canRaise":true,"minRaiseTo":40,"maxRaiseTo":1000,"handRankName":"高牌"}}
+CHECK [PASS] A 回到牌桌，connected=true，看到自己的两张底牌
+> [A] POST /api/rooms/p18yg2jfex/poker/actions {"handNo":1,"action":"call"}
+< 200 {"game":"poker","roomId":"p18yg2jfex","name":"t_ku7okxlfnn的房间","status":"playing","serverNow":"2026-12-01T09:23:46.097Z","ownerUsername":"t_ku7okxlfnn","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1000,"waitingForNextHand":fa …(共 1843 字符，已截断)
+CHECK [PASS] A 回来后跟注 20成功
+
+== S4 A 再次掉线并超过 60 秒未回 → A 的行动按超时自动处理，这一手结束后离座
+   BROWSER [A] 关闭浏览器上下文
+> [B] POST /api/test/rooms/p18yg2jfex/fast-forward（第 2 次）  (造数入口)
+> [B] POST /api/test/rooms/p18yg2jfex/fast-forward（第 3 次）  (造数入口)
+> [B] POST /api/test/rooms/p18yg2jfex/fast-forward（第 4 次）  (造数入口)
+> [B] POST /api/test/rooms/p18yg2jfex/fast-forward（第 6 次）  (造数入口)
+> [B] POST /api/test/rooms/p18yg2jfex/fast-forward（第 7 次）  (造数入口)
+> [B] POST /api/test/rooms/p18yg2jfex/fast-forward（第 8 次）  (造数入口)
+> [B] POST /api/test/rooms/p18yg2jfex/fast-forward（第 10 次）  (造数入口)
+> [B] POST /api/test/rooms/p18yg2jfex/fast-forward（第 11 次）  (造数入口)
+> [B] POST /api/test/rooms/p18yg2jfex/fast-forward（第 12 次）  (造数入口)
+> [B] POST /api/test/rooms/p18yg2jfex/fast-forward（第 14 次）  (造数入口)
+> [B] POST /api/test/rooms/p18yg2jfex/fast-forward（第 15 次）  (造数入口)
+> [B] POST /api/test/rooms/p18yg2jfex/fast-forward（第 16 次）  (造数入口)
+> [B] GET /api/rooms/p18yg2jfex/state
+< 200 {"game":"poker","roomId":"p18yg2jfex","name":"t_ku7okxlfnn的房间","status":"playing","serverNow":"2026-12-01T09:23:51.019Z","ownerUsername":"t_tpby29txjx","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":1,"chipBalance":1040,"waitingForNextHand":false},"seats":[null,{"seat":1,"kind":"human","username":"t_tpby29txjx","isOwner":true,"chipBalance":1040,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":990,"streetBet":10,"handBet":10,"lastAction":{"action":"sb","amount":10,"auto":null},"holeCards":["3c","Js"]},{"seat":2,"kind":"bot","username":"电脑 1","isOwner":false,"chipBalance":null,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":980,"streetBet":20,"handBet":20,"lastAction":{"action":"bb","amount":20,"auto":null},"holeCards":null},null,null,null,null,null,null],"hand":{"handNo":2,"dealerSeat":1,"smallBlindSeat":1,"bigBlindSeat":2,"street":"preflop","board":[],"pot":30,"currentBet":20,"toActSeat":1,"actionDeadline":"2026-12-01T09:24:20.613Z","yourOptions":{"canFold":true,"canCheck":false,"callAmount":10,"canRaise":true,"minRaiseTo":40,"maxRaiseTo":1000,"handRankName":"高牌"}},"lastHandResult":{"handNo":1,"pot":60,"showdown":true,"winners":[{"seat":1,"username":"t_tpby29txjx","amount":60,"rank":"two-pair","bestCards":["7s","Ac","As","9h","9c"]}],"revealed":[{"seat":0,"holeCards":["Ts","3h"], …(共 2988 字符，已截断)
+   牌局记录中与 A 有关的条目: ["t_ku7okxlfnn 创建了房间","第 1 手开始，庄家 t_ku7okxlfnn","t_ku7okxlfnn 跟注 20","t_ku7okxlfnn 超时，自动过牌","t_ku7okxlfnn 超时，自动过牌","t_ku7okxlfnn 超时，自动过牌","t_ku7okxlfnn 掉线超过 60 秒，离开了座位"]
+CHECK [PASS] A 的行动被按超时自动处理（lastAction={"action":"check","amount":null,"auto":"timeout"}）
+CHECK [PASS] 这一手结束后 A 已离座
+> [A] GET /api/me
+< 200 {"user":{"id":304,"username":"t_ku7okxlfnn","xiangqiScore":1000,"chipBalance":980},"currentRoom":null}
+CHECK [PASS] A 的 /api/me.currentRoom = null
+
+== 清理：经造数入口 7 删除本次创建的测试账号
+> [A] DELETE /api/test/users/t_ku7okxlfnn  (造数入口，带令牌头)
+< 204 
+> [B] DELETE /api/test/users/t_tpby29txjx  (造数入口，带令牌头)
+< 204 
+
+# 合计: CHECK PASS 8, FAIL 0

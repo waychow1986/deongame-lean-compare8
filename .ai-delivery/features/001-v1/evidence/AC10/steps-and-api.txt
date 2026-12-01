@@ -1,0 +1,138 @@
+# AC10 胜负 — 操作步骤与接口记录（重跑）
+# 环境: AIDH_SERVICE_WEB_URL (https://cand-a9960465e059.eastus2.cloudapp.azure.com)
+# 执行时间(UTC): 2026-12-01T09:24:14.232Z
+# 说明: 由仓库外的临时脚本经公开接口与可测性约定的造数入口执行；口令、Cookie 与造数令牌已省略。
+
+
+== ① 将死：红帅 d0、红车 a8、红车 b0；黑将 e9；红 b0→b9
+> [A] POST /api/auth/register {"username":"t_b0kwtvzfgx","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":317,"username":"t_b0kwtvzfgx","xiangqiScore":1000,"chipBalance":1000}}
+> [A] POST /api/auth/login {"username":"t_b0kwtvzfgx","password":"***"}
+< 200 {"user":{"id":317,"username":"t_b0kwtvzfgx","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE A = t_b0kwtvzfgx
+> [B] POST /api/auth/register {"username":"t_xb0q4z46tm","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":318,"username":"t_xb0q4z46tm","xiangqiScore":1000,"chipBalance":1000}}
+> [B] POST /api/auth/login {"username":"t_xb0q4z46tm","password":"***"}
+< 200 {"user":{"id":318,"username":"t_xb0q4z46tm","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE B = t_xb0q4z46tm
+
+== A 建象棋房，B 加入（自动开局）
+> [A] POST /api/rooms {"game":"xiangqi"}
+< 201 {"room":{"roomId":"zkfjxda25u","game":"xiangqi","mode":"online","name":"t_b0kwtvzfgx的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/xiangqi/zkfjxda25u"}}
+> [B] POST /api/rooms/zkfjxda25u/join {}
+< 200 {"room":{"roomId":"zkfjxda25u","game":"xiangqi","mode":"online","name":"t_b0kwtvzfgx的房间","status":"playing","activeGame":true,"reconnectDeadline":null,"url":"/xiangqi/zkfjxda25u"}}
+> [A] PUT /api/test/rooms/zkfjxda25u/xiangqi/position {"turn":"red","pieces":[{"square":"d0","side":"red","type":"king","hidden":false},{"square":"e9","side":"black","type":"king","hidden":false},{"square":"a8","side":"red","type":"rook","hidden":false},{"square":"b0","side":"red","type":"rook","hidden":false}]}  (造数入口，带令牌头)
+< 200 {"game":"xiangqi","roomId":"zkfjxda25u","name":"t_b0kwtvzfgx的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:24:14.416Z","you":{"side":"red"},"players":{"red":{"username":"t_b0kwtvzfgx","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"username" …(共 1107 字符，已截断)
+> [A] POST /api/rooms/zkfjxda25u/xiangqi/moves {"from":"b0","to":"b9","moveNumber":0}
+< 200 {"game":"xiangqi","roomId":"zkfjxda25u","name":"t_b0kwtvzfgx的房间","mode":"online","status":"ended","serverNow":"2026-12-01T09:24:14.424Z","you":{"side":"red"},"players":{"red":{"username":"t_b0kwtvzfgx","isBot":false,"xiangqiScore":1010,"connected":true,"reconnectDeadline":null},"black":{"username":"t_xb0q4z46tm","isBot":false,"xiangqiScore":990,"connected":true,"reconnectDeadline":null}},"gameNo":1,"board":[{"square":"d0","side":"red","hidden":false,"positionType":null,"type":"king"},{"square":"a8","side":"red","hidden":false,"positionType":null,"type":"rook"},{"square":"b9","side":"red","hidden":false,"positionType":null,"type":"rook"},{"square":"e9","side":"black","hidden":false,"positionType":null,"type":"king"}],"turn":"black","moveNumber":1,"turnDeadline":null,"inCheck":null,"legalMoves":null,"lastMove":{"n":1,"side":"red","from":"b0","to":"b9","movedAs":"rook","revealed":null,"capt …(共 1277 字符，已截断)
+CHECK [PASS] 将死：status=ended，winner=red，reason=checkmate
+CHECK [PASS] 黑方视角同样看到结果
+> [B] POST /api/rooms/zkfjxda25u/xiangqi/moves {"from":"e9","to":"e8","moveNumber":1}
+< 409 {"error":{"code":"GAME_NOT_ACTIVE","message":"对局不在进行中"}}
+CHECK [PASS] 结束后再走棋 409 GAME_NOT_ACTIVE
+
+== 清理：经造数入口 7 删除本次创建的测试账号
+> [A] DELETE /api/test/users/t_b0kwtvzfgx  (造数入口，带令牌头)
+< 204 
+> [B] DELETE /api/test/users/t_xb0q4z46tm  (造数入口，带令牌头)
+< 204 
+
+== ② 困毙：红帅 d0、红车 a7、红车 f1；黑将 e9（黑只剩将）；红 a7→a8 后黑无合法着且未被将军
+> [A] POST /api/auth/register {"username":"t_j2bwuk9ovz","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":319,"username":"t_j2bwuk9ovz","xiangqiScore":1000,"chipBalance":1000}}
+> [A] POST /api/auth/login {"username":"t_j2bwuk9ovz","password":"***"}
+< 200 {"user":{"id":319,"username":"t_j2bwuk9ovz","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE A = t_j2bwuk9ovz
+> [B] POST /api/auth/register {"username":"t_j4mi754sus","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":320,"username":"t_j4mi754sus","xiangqiScore":1000,"chipBalance":1000}}
+> [B] POST /api/auth/login {"username":"t_j4mi754sus","password":"***"}
+< 200 {"user":{"id":320,"username":"t_j4mi754sus","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE B = t_j4mi754sus
+
+== A 建象棋房，B 加入（自动开局）
+> [A] POST /api/rooms {"game":"xiangqi"}
+< 201 {"room":{"roomId":"q2ayw9azoe","game":"xiangqi","mode":"online","name":"t_j2bwuk9ovz的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/xiangqi/q2ayw9azoe"}}
+> [B] POST /api/rooms/q2ayw9azoe/join {}
+< 200 {"room":{"roomId":"q2ayw9azoe","game":"xiangqi","mode":"online","name":"t_j2bwuk9ovz的房间","status":"playing","activeGame":true,"reconnectDeadline":null,"url":"/xiangqi/q2ayw9azoe"}}
+> [A] PUT /api/test/rooms/q2ayw9azoe/xiangqi/position {"turn":"red","pieces":[{"square":"d0","side":"red","type":"king","hidden":false},{"square":"e9","side":"black","type":"king","hidden":false},{"square":"a7","side":"red","type":"rook","hidden":false},{"square":"f1","side":"red","type":"rook","hidden":false}]}  (造数入口，带令牌头)
+< 200 {"game":"xiangqi","roomId":"q2ayw9azoe","name":"t_j2bwuk9ovz的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:24:14.627Z","you":{"side":"red"},"players":{"red":{"username":"t_j2bwuk9ovz","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"username" …(共 1137 字符，已截断)
+> [A] POST /api/rooms/q2ayw9azoe/xiangqi/moves {"from":"a7","to":"a8","moveNumber":0}
+< 200 {"game":"xiangqi","roomId":"q2ayw9azoe","name":"t_j2bwuk9ovz的房间","mode":"online","status":"ended","serverNow":"2026-12-01T09:24:14.635Z","you":{"side":"red"},"players":{"red":{"username":"t_j2bwuk9ovz","isBot":false,"xiangqiScore":1010,"connected":true,"reconnectDeadline":null},"black":{"username":"t_j4mi754sus","isBot":false,"xiangqiScore":990,"connected":true,"reconnectDeadline":null}},"gameNo":1,"board":[{"square":"d0","side":"red","hidden":false,"positionType":null,"type":"king"},{"square":"f1","side":"red","hidden":false,"positionType":null,"type":"rook"},{"square":"a8","side":"red","hidden":false,"positionType":null,"type":"rook"},{"square":"e9","side":"black","hidden":false,"positionType":null,"type":"king"}],"turn":"black","moveNumber":1,"turnDeadline":null,"inCheck":null,"legalMoves":null,"lastMove":{"n":1,"side":"red","from":"a7","to":"a8","movedAs":"rook","revealed":null,"capt …(共 1279 字符，已截断)
+CHECK [PASS] 困毙：winner=red，reason=stalemate，黑方未被将军
+
+== 清理：经造数入口 7 删除本次创建的测试账号
+> [A] DELETE /api/test/users/t_j2bwuk9ovz  (造数入口，带令牌头)
+< 204 
+> [B] DELETE /api/test/users/t_j4mi754sus  (造数入口，带令牌头)
+< 204 
+
+== ③ 自将与将帅照面：红帅 e0、红马 c0（被黑车 a0 牵制）、红炮 e4（将帅之间唯一的子）、黑将 e9
+> [A] POST /api/auth/register {"username":"t_q0b8hmuxkc","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":321,"username":"t_q0b8hmuxkc","xiangqiScore":1000,"chipBalance":1000}}
+> [A] POST /api/auth/login {"username":"t_q0b8hmuxkc","password":"***"}
+< 200 {"user":{"id":321,"username":"t_q0b8hmuxkc","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE A = t_q0b8hmuxkc
+> [B] POST /api/auth/register {"username":"t_dk3dtnl96a","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":322,"username":"t_dk3dtnl96a","xiangqiScore":1000,"chipBalance":1000}}
+> [B] POST /api/auth/login {"username":"t_dk3dtnl96a","password":"***"}
+< 200 {"user":{"id":322,"username":"t_dk3dtnl96a","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE B = t_dk3dtnl96a
+
+== A 建象棋房，B 加入（自动开局）
+> [A] POST /api/rooms {"game":"xiangqi"}
+< 201 {"room":{"roomId":"vd6q0jz9g8","game":"xiangqi","mode":"online","name":"t_q0b8hmuxkc的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/xiangqi/vd6q0jz9g8"}}
+> [B] POST /api/rooms/vd6q0jz9g8/join {}
+< 200 {"room":{"roomId":"vd6q0jz9g8","game":"xiangqi","mode":"online","name":"t_q0b8hmuxkc的房间","status":"playing","activeGame":true,"reconnectDeadline":null,"url":"/xiangqi/vd6q0jz9g8"}}
+> [A] PUT /api/test/rooms/vd6q0jz9g8/xiangqi/position {"turn":"red","pieces":[{"square":"e0","side":"red","type":"king","hidden":false},{"square":"e9","side":"black","type":"king","hidden":false},{"square":"c0","side":"red","type":"horse","hidden":false},{"square":"a0","side":"black","type":"rook","hidden":false},{"square":"e4","side":"red","type":"can …(共 322 字符，已截断)  (造数入口，带令牌头)
+< 200 {"game":"xiangqi","roomId":"vd6q0jz9g8","name":"t_q0b8hmuxkc的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:24:14.830Z","you":{"side":"red"},"players":{"red":{"username":"t_q0b8hmuxkc","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"username" …(共 1088 字符，已截断)
+> [A] POST /api/rooms/vd6q0jz9g8/xiangqi/moves {"from":"c0","to":"b2","moveNumber":0}
+< 422 {"error":{"code":"ILLEGAL_MOVE","message":"这样走后你的帅会被将军","details":{"reason":"SELF_CHECK"}}}
+CHECK [PASS] 被牵制的马 c0→b2 被拒 SELF_CHECK（“这样走后你的帅会被将军”）
+> [A] POST /api/rooms/vd6q0jz9g8/xiangqi/moves {"from":"e4","to":"a4","moveNumber":0}
+< 422 {"error":{"code":"ILLEGAL_MOVE","message":"这样走后将帅会照面","details":{"reason":"FLYING_GENERAL"}}}
+CHECK [PASS] 炮离开将帅之间 e4→a4 被拒 FLYING_GENERAL（“这样走后将帅会照面”）
+CHECK [PASS] legalMoves 中也没有这两步
+> [A] POST /api/rooms/vd6q0jz9g8/xiangqi/moves {"from":"e4","to":"e5","moveNumber":0}
+< 200 {"game":"xiangqi","roomId":"vd6q0jz9g8","name":"t_q0b8hmuxkc的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:24:14.847Z","you":{"side":"red"},"players":{"red":{"username":"t_q0b8hmux …(共 1239 字符，已截断)
+CHECK [PASS] 炮沿 e 列走 e4→e5（仍挡在中间）允许
+
+== 清理：经造数入口 7 删除本次创建的测试账号
+> [A] DELETE /api/test/users/t_q0b8hmuxkc  (造数入口，带令牌头)
+< 204 
+> [B] DELETE /api/test/users/t_dk3dtnl96a  (造数入口，带令牌头)
+< 204 
+
+== ④ 被将军时必须应将：红帅 d0、红车 a1；黑车 d7 将军；黑将 e9
+> [A] POST /api/auth/register {"username":"t_cjbf8qc7b9","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":323,"username":"t_cjbf8qc7b9","xiangqiScore":1000,"chipBalance":1000}}
+> [A] POST /api/auth/login {"username":"t_cjbf8qc7b9","password":"***"}
+< 200 {"user":{"id":323,"username":"t_cjbf8qc7b9","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE A = t_cjbf8qc7b9
+> [B] POST /api/auth/register {"username":"t_vkot3kq9fd","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":324,"username":"t_vkot3kq9fd","xiangqiScore":1000,"chipBalance":1000}}
+> [B] POST /api/auth/login {"username":"t_vkot3kq9fd","password":"***"}
+< 200 {"user":{"id":324,"username":"t_vkot3kq9fd","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE B = t_vkot3kq9fd
+
+== A 建象棋房，B 加入（自动开局）
+> [A] POST /api/rooms {"game":"xiangqi"}
+< 201 {"room":{"roomId":"emqav3paef","game":"xiangqi","mode":"online","name":"t_cjbf8qc7b9的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/xiangqi/emqav3paef"}}
+> [B] POST /api/rooms/emqav3paef/join {}
+< 200 {"room":{"roomId":"emqav3paef","game":"xiangqi","mode":"online","name":"t_cjbf8qc7b9的房间","status":"playing","activeGame":true,"reconnectDeadline":null,"url":"/xiangqi/emqav3paef"}}
+> [A] PUT /api/test/rooms/emqav3paef/xiangqi/position {"turn":"red","pieces":[{"square":"d0","side":"red","type":"king","hidden":false},{"square":"e9","side":"black","type":"king","hidden":false},{"square":"a1","side":"red","type":"rook","hidden":false},{"square":"d7","side":"black","type":"rook","hidden":false}]}  (造数入口，带令牌头)
+< 200 {"game":"xiangqi","roomId":"emqav3paef","name":"t_cjbf8qc7b9的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:24:15.041Z","you":{"side":"red"},"players":{"red":{"username":"t_cjbf8qc7b9","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"username" …(共 956 字符，已截断)
+CHECK [PASS] inCheck=red
+> [A] POST /api/rooms/emqav3paef/xiangqi/moves {"from":"a1","to":"a2","moveNumber":0}
+< 422 {"error":{"code":"ILLEGAL_MOVE","message":"这样走后你的帅会被将军","details":{"reason":"SELF_CHECK"}}}
+CHECK [PASS] 不应将的 a1→a2 被拒 SELF_CHECK
+> [A] POST /api/rooms/emqav3paef/xiangqi/moves {"from":"a1","to":"d1","moveNumber":0}
+< 200 {"game":"xiangqi","roomId":"emqav3paef","name":"t_cjbf8qc7b9的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:24:15.053Z","you":{"side":"red"},"players":{"red":{"username":"t_cjbf8qc7 …(共 1154 字符，已截断)
+CHECK [PASS] 垫车 a1→d1 成功，解除将军
+
+== 清理：经造数入口 7 删除本次创建的测试账号
+> [A] DELETE /api/test/users/t_cjbf8qc7b9  (造数入口，带令牌头)
+< 204 
+> [B] DELETE /api/test/users/t_vkot3kq9fd  (造数入口，带令牌头)
+< 204 
+
+# 合计: CHECK PASS 11, FAIL 0

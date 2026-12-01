@@ -1,0 +1,95 @@
+# AC19 人机不计分 — 操作步骤与接口记录（重跑）
+# 环境: AIDH_SERVICE_WEB_URL (https://cand-a9960465e059.eastus2.cloudapp.azure.com)
+# 执行时间(UTC): 2026-12-01T09:25:09.441Z
+# 说明: 由仓库外的临时脚本经公开接口与可测性约定的造数入口执行；口令、Cookie 与造数令牌已省略。
+
+> [A] POST /api/auth/register {"username":"t_ee28eeao3l","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":345,"username":"t_ee28eeao3l","xiangqiScore":1000,"chipBalance":1000}}
+> [A] POST /api/auth/login {"username":"t_ee28eeao3l","password":"***"}
+< 200 {"user":{"id":345,"username":"t_ee28eeao3l","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE A = t_ee28eeao3l
+> [A] PUT /api/test/users/t_ee28eeao3l/balances {"xiangqiScore":37}  (造数入口，带令牌头)
+< 200 {"id":345,"username":"t_ee28eeao3l","xiangqiScore":37,"chipBalance":1000}
+> [A] POST /api/xiangqi/ai-games {}
+< 201 {"room":{"roomId":"y2t98z269o","game":"xiangqi","mode":"ai","name":"t_ee28eeao3l的房间","status":"playing","activeGame":true,"reconnectDeadline":null,"url":"/xiangqi/y2t98z269o"}}
+
+== 1 玩家将死电脑（布置一步杀，红 b0→b9）
+> [A] PUT /api/test/rooms/y2t98z269o/xiangqi/position {"turn":"red","pieces":[{"square":"d0","side":"red","type":"king","hidden":false},{"square":"e9","side":"black","type":"king","hidden":false},{"square":"a8","side":"red","type":"rook","hidden":false},{"square":"b0","side":"red","type":"rook","hidden":false}]}  (造数入口，带令牌头)
+< 200 {"game":"xiangqi","roomId":"y2t98z269o","name":"t_ee28eeao3l的房间","mode":"ai","status":"playing","serverNow":"2026-12-01T09:25:09.542Z","you":{"side":"red"},"players":{"red":{"username":"t_ee28eeao3l","isBot":false,"xiangqiScore":null,"connected":true,"reconnectDeadline":null},"black":{"username":"电脑 …(共 1092 字符，已截断)
+> [A] POST /api/rooms/y2t98z269o/xiangqi/moves {"from":"b0","to":"b9","moveNumber":0}
+< 200 {"game":"xiangqi","roomId":"y2t98z269o","name":"t_ee28eeao3l的房间","mode":"ai","status":"ended","serverNow":"2026-12-01T09:25:09.547Z","you":{"side":"red"},"players":{"red":{"username":"t_ee28eeao3l","isBot":false,"xiangqiScore":null,"connected":true,"reconnectDeadline":null},"black":{"username":"电脑", …(共 1173 字符，已截断)
+CHECK [PASS] 玩家胜（checkmate）
+   结果: {"winner":"red","reason":"checkmate","scored":false,"scores":null}
+CHECK [PASS] 玩家胜：对局结束，scored=false
+> [A] GET /api/me
+< 200 {"user":{"id":345,"username":"t_ee28eeao3l","xiangqiScore":37,"chipBalance":1000},"currentRoom":{"roomId":"y2t98z269o","game":"xiangqi","mode":"ai","name":"t_ee28eeao3l的房间","status":"ended","activeGam …(共 263 字符，已截断)
+CHECK [PASS] 玩家胜 后 /api/me 积分仍为 37
+
+== 2 再来一局后认输
+> [A] POST /api/rooms/y2t98z269o/xiangqi/rematch {}
+< 200 {"game":"xiangqi","roomId":"y2t98z269o","name":"t_ee28eeao3l的房间","mode":"ai","status":"playing","serverNow":"2026-12-01T09:25:09.557Z","you":{"side":" …(共 3482 字符，已截断)
+> [A] POST /api/rooms/y2t98z269o/xiangqi/resign {}
+< 200 {"game":"xiangqi","roomId":"y2t98z269o","name":"t_ee28eeao3l的房间","mode":"ai","status":"ended","serverNow":"2026-12-01T09:25:09.561Z","you":{"side":"red"},"players":{"red":{"username":"t_ee28eeao3l","isBot":false,"xiangqiScore":null,"connected":true,"reconnectDeadline":null},"black":{"username":"电脑", …(共 3190 字符，已截断)
+CHECK [PASS] 认输判负
+   结果: {"winner":"black","reason":"resign","scored":false,"scores":null}
+CHECK [PASS] 认输：对局结束，scored=false
+> [A] GET /api/me
+< 200 {"user":{"id":345,"username":"t_ee28eeao3l","xiangqiScore":37,"chipBalance":1000},"currentRoom":{"roomId":"y2t98z269o","game":"xiangqi","mode":"ai","name":"t_ee28eeao3l的房间","status":"ended","activeGam …(共 263 字符，已截断)
+CHECK [PASS] 认输 后 /api/me 积分仍为 37
+
+== 3 再来一局后超时（造数入口 1 快进 61 秒）
+> [A] POST /api/rooms/y2t98z269o/xiangqi/rematch {}
+< 200 {"game":"xiangqi","roomId":"y2t98z269o","name":"t_ee28eeao3l的房间","mode":"ai","status":"playing","serverNow":"2026-12-01T09:25:09.571Z","you":{"side":" …(共 3482 字符，已截断)
+> [A] POST /api/test/rooms/y2t98z269o/fast-forward {"seconds":61}  (造数入口，带令牌头)
+< 200 {"deadlines":{"turn":"2026-12-01T09:25:08.571Z","reconnect":{},"nextHand":null}}
+CHECK [PASS] 超时判负
+   结果: {"winner":"black","reason":"timeout","scored":false,"scores":null}
+CHECK [PASS] 超时：对局结束，scored=false
+> [A] GET /api/me
+< 200 {"user":{"id":345,"username":"t_ee28eeao3l","xiangqiScore":37,"chipBalance":1000},"currentRoom":{"roomId":"y2t98z269o","game":"xiangqi","mode":"ai","name":"t_ee28eeao3l的房间","status":"ended","activeGam …(共 263 字符，已截断)
+CHECK [PASS] 超时 后 /api/me 积分仍为 37
+
+== 4 再来一局，布置局面后轮到电脑，电脑走出一步杀
+> [A] POST /api/rooms/y2t98z269o/xiangqi/rematch {}
+< 200 {"game":"xiangqi","roomId":"y2t98z269o","name":"t_ee28eeao3l的房间","mode":"ai","status":"playing","serverNow":"2026-12-01T09:25:09.590Z","you":{"side":" …(共 3482 字符，已截断)
+> [A] PUT /api/test/rooms/y2t98z269o/xiangqi/position {"turn":"black","pieces":[{"square":"e0","side":"red","type":"king","hidden":false},{"square":"d9","side":"black","type":"king","hidden":false},{"square":"i1","side":"black","type":"rook","hidden":false},{"square":"b2","side":"black","type":"rook","hidden":false}]}  (造数入口，带令牌头)
+< 200 {"game":"xiangqi","roomId":"y2t98z269o","name":"t_ee28eeao3l的房间","mode":"ai","status":"playing","serverNow":"2026-12-01T09:25:09.593Z","you":{"side":"red"},"players":{"red":{"username":"t_ee28eeao3l","isBot":false,"xiangqiScore":null,"connected":true,"reconnectDeadline":null},"black":{"username":"电脑 …(共 913 字符，已截断)
+CHECK [PASS] 电脑将死玩家：lastMove={"n":1,"side":"black","from":"b2","to":"b0","movedAs":"rook","revealed":null,"captured":null,"check":true}
+   结果: {"winner":"black","reason":"checkmate","scored":false,"scores":null}
+CHECK [PASS] 电脑胜：对局结束，scored=false
+> [A] GET /api/me
+< 200 {"user":{"id":345,"username":"t_ee28eeao3l","xiangqiScore":37,"chipBalance":1000},"currentRoom":{"roomId":"y2t98z269o","game":"xiangqi","mode":"ai","name":"t_ee28eeao3l的房间","status":"ended","activeGam …(共 263 字符，已截断)
+CHECK [PASS] 电脑胜 后 /api/me 积分仍为 37
+
+== 5 再来一局，只剩将帅和棋：红帅 e0 吃掉相邻无保护的黑车 e1
+> [A] POST /api/rooms/y2t98z269o/xiangqi/rematch {}
+< 200 {"game":"xiangqi","roomId":"y2t98z269o","name":"t_ee28eeao3l的房间","mode":"ai","status":"playing","serverNow":"2026-12-01T09:25:10.617Z","you":{"side":" …(共 3482 字符，已截断)
+> [A] PUT /api/test/rooms/y2t98z269o/xiangqi/position {"turn":"red","pieces":[{"square":"e0","side":"red","type":"king","hidden":false},{"square":"d9","side":"black","type":"king","hidden":false},{"square":"e1","side":"black","type":"rook","hidden":false}]}  (造数入口，带令牌头)
+< 200 {"game":"xiangqi","roomId":"y2t98z269o","name":"t_ee28eeao3l的房间","mode":"ai","status":"playing","serverNow":"2026-12-01T09:25:10.620Z","you":{"side":"red"},"players":{"red":{"username":"t_ee28eeao3l","isBot":false,"xiangqiScore":null,"connected":true,"reconnectDeadline":null},"black":{"username":"电脑 …(共 868 字符，已截断)
+> [A] POST /api/rooms/y2t98z269o/xiangqi/moves {"from":"e0","to":"e1","moveNumber":0}
+< 200 {"game":"xiangqi","roomId":"y2t98z269o","name":"t_ee28eeao3l的房间","mode":"ai","status":"ended","serverNow":"2026-12-01T09:25:10.625Z","you":{"side":"red"},"players":{"red":{"username":"t_ee28eeao3l","isBot":false,"xiangqiScore":null,"connected":true,"reconnectDeadline":null},"black":{"username":"电脑", …(共 1155 字符，已截断)
+CHECK [PASS] 和棋 bare-kings
+   结果: {"winner":null,"reason":"bare-kings","scored":false,"scores":null}
+CHECK [PASS] 和棋：对局结束，scored=false
+> [A] GET /api/me
+< 200 {"user":{"id":345,"username":"t_ee28eeao3l","xiangqiScore":37,"chipBalance":1000},"currentRoom":{"roomId":"y2t98z269o","game":"xiangqi","mode":"ai","name":"t_ee28eeao3l的房间","status":"ended","activeGam …(共 263 字符，已截断)
+CHECK [PASS] 和棋 后 /api/me 积分仍为 37
+
+== 6 再来一局，玩家打开对局页面后关闭（掉线），快进 61 秒
+> [A] POST /api/rooms/y2t98z269o/xiangqi/rematch {}
+< 200 {"game":"xiangqi","roomId":"y2t98z269o","name":"t_ee28eeao3l的房间","mode":"ai","status":"playing","serverNow":"2026-12-01T09:25:10.636Z","you":{"side":" …(共 3482 字符，已截断)
+CHECK [PASS] 页面打开时玩家 connected=true
+CHECK [PASS] 关闭页面后 connected=false，有回连截止
+> [A] POST /api/test/rooms/y2t98z269o/fast-forward {"seconds":61}  (造数入口，带令牌头)
+< 200 {"deadlines":{"turn":"2026-12-01T09:25:09.636Z","reconnect":{"345":"2026-12-01T09:25:12.312Z"},"nextHand":null}}
+   结果: {"winner":"black","reason":"timeout","scored":false,"scores":null}
+CHECK [PASS] 掉线未回：对局结束，scored=false
+> [A] GET /api/me
+< 200 {"user":{"id":345,"username":"t_ee28eeao3l","xiangqiScore":37,"chipBalance":1000},"currentRoom":{"roomId":"y2t98z269o","game":"xiangqi","mode":"ai","name":"t_ee28eeao3l的房间","status":"ended","activeGam …(共 263 字符，已截断)
+CHECK [PASS] 掉线未回 后 /api/me 积分仍为 37
+
+== 清理：经造数入口 7 删除本次创建的测试账号
+> [A] DELETE /api/test/users/t_ee28eeao3l  (造数入口，带令牌头)
+< 204 
+
+# 合计: CHECK PASS 19, FAIL 0

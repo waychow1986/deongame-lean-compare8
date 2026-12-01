@@ -1,0 +1,117 @@
+# AC14 负数筹码 — 操作步骤与接口记录（重跑）
+# 环境: AIDH_SERVICE_WEB_URL (https://cand-a9960465e059.eastus2.cloudapp.azure.com)
+# 执行时间(UTC): 2026-12-01T09:23:47.124Z
+# 说明: 由仓库外的临时脚本经公开接口与可测性约定的造数入口执行；口令、Cookie 与造数令牌已省略。
+
+> [A] POST /api/auth/register {"username":"t_1qo382ae6n","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":306,"username":"t_1qo382ae6n","xiangqiScore":1000,"chipBalance":1000}}
+> [A] POST /api/auth/login {"username":"t_1qo382ae6n","password":"***"}
+< 200 {"user":{"id":306,"username":"t_1qo382ae6n","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE A = t_1qo382ae6n
+> [B] POST /api/auth/register {"username":"t_vfovoaqzso","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":307,"username":"t_vfovoaqzso","xiangqiScore":1000,"chipBalance":1000}}
+> [B] POST /api/auth/login {"username":"t_vfovoaqzso","password":"***"}
+< 200 {"user":{"id":307,"username":"t_vfovoaqzso","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE B = t_vfovoaqzso
+
+== 1 造数入口 6：A 余额设为 50
+> [A] PUT /api/test/users/t_1qo382ae6n/balances {"chipBalance":50}  (造数入口，带令牌头)
+< 200 {"id":306,"username":"t_1qo382ae6n","xiangqiScore":1000,"chipBalance":50}
+CHECK [PASS] A 余额 50
+   NOTE 预期：每手仍以 1000 额度参加；A 第1手全下输 50→−950；第2手全下输 −950→−1950；第3手全下赢 −1950→−950；B 1000→2000→3000→2000
+> [A] POST /api/rooms {"game":"poker"}
+< 201 {"room":{"roomId":"upvun52beu","game":"poker","mode":"online","name":"t_1qo382ae6n的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/poker/upvun52beu"}}
+> [B] POST /api/rooms/upvun52beu/join {}
+< 200 {"room":{"roomId":"upvun52beu","game":"poker","mode":"online","name":"t_1qo382ae6n的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/poker/upvun52beu"}}
+> [A] PUT /api/test/rooms/upvun52beu/poker/next-deck {"cards":["2c","As","7d","Ah","8h","Kd","Qs","9h","6d","5c","Td","3s"]}  (造数入口，带令牌头)
+< 204 
+> [A] POST /api/rooms/upvun52beu/poker/start {}
+< 200 {"game":"poker","roomId":"upvun52beu","name":"t_1qo382ae6n的房间","status":"playing","serverNow":"2026-12-01T09:23:47.429Z","ownerUsername":"t_1qo382ae6n","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":50,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_1qo382ae6n","isOwner":true,"chipBalance":50,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":990,"streetBet":10,"handBet":10,"lastAction":{"action":"sb","amount":10,"auto":null}, …(共 1533 字符，已截断)
+
+== 2 第 1 手：A（余额 50）额度仍为 1000；加到 1001 被拒；A 全下，B 跟注，A 输
+   handNo=1 street=preflop board=[] pot=30 toAct=0 seats=[{"seat":0,"u":"t_1qo382ae6n","stack":990,"hb":10,"la":{"action":"sb","amount":10,"auto":null},"hole":["2c","7d"]},{"seat":1,"u":"t_vfovoaqzso","stack":980,"hb":20,"la":{"action":"bb","amount":20,"auto":null},"hole":null}]
+CHECK [PASS] A 余额 50，本手额度 1000（stack 990 + 已下 10）
+CHECK [PASS] maxRaiseTo = 1000
+> [A] POST /api/rooms/upvun52beu/poker/actions {"handNo":1,"action":"raise","amount":1001}
+< 422 {"error":{"code":"INVALID_ACTION","message":"这一手最多下注到 1000","details":{"reason":"RAISE_EXCEEDS_STACK","maxRaiseTo":1000}}}
+CHECK [PASS] 加到 1001 被拒 RAISE_EXCEEDS_STACK
+> [A] POST /api/rooms/upvun52beu/poker/actions {"handNo":1,"action":"allin"}
+< 200 {"game":"poker","roomId":"upvun52beu","name":"t_1qo382ae6n的房间","status":"playing","serverNow":"2026-12-01T09:23:47.441Z","ownerUsername":"t_1qo382ae6n","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":50,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_1qo382ae6n","isOwner":true,"chipBalance":50,"conn …(共 1494 字符，已截断)
+CHECK [PASS] A 全下
+> [B] POST /api/rooms/upvun52beu/poker/actions {"handNo":1,"action":"call"}
+< 200 {"game":"poker","roomId":"upvun52beu","name":"t_1qo382ae6n的房间","status":"playing","serverNow":"2026-12-01T09:23:47.450Z","ownerUsername":"t_1qo382ae6n","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":1,"chipBalance":2000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_1qo382ae6n","isOwner":true,"chipBalance":-950, …(共 2035 字符，已截断)
+CHECK [PASS] B 跟注
+   A 视角 lastHandResult.you: {"participated":true,"delta":-1000,"balanceBefore":50,"balanceAfter":-950}
+CHECK [PASS] A 本手 −1000，余额 50→−950
+> [A] GET /api/me
+< 200 {"user":{"id":306,"username":"t_1qo382ae6n","xiangqiScore":1000,"chipBalance":-950},"currentRoom":{"roomId":"upvun52beu","game":"poker","mode":"online","name":"t_1qo382ae6n的房间","status":"playing","activeGame":false,"reconnectDeadline":null,"url":"/poker/upvun52beu"}}
+CHECK [PASS] A /api/me 余额 −950
+
+== 3 第 2 手：A 余额为负仍照常参加、额度 1000；再全下输
+> [A] PUT /api/test/rooms/upvun52beu/poker/next-deck {"cards":["As","2c","Ah","7d","8h","Kd","Qs","9h","6d","5c","Td","3s"]}  (造数入口，带令牌头)
+< 204 
+CHECK [PASS] A（余额 −950）参加第 2 手，额度 1000
+> [B] POST /api/rooms/upvun52beu/poker/actions {"handNo":2,"action":"allin"}
+< 200 {"game":"poker","roomId":"upvun52beu","name":"t_1qo382ae6n的房间","status":"playing","serverNow":"2026-12-01T09:23:52.638Z","ownerUsername":"t_1qo382ae6n","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":1,"chipBalance":2000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_1qo382ae6n","isOwner":true,"chipBalance":-950, …(共 2129 字符，已截断)
+CHECK [PASS] B 全下
+CHECK [PASS] A 跟注额 980（980）
+> [A] POST /api/rooms/upvun52beu/poker/actions {"handNo":2,"action":"call"}
+< 200 {"game":"poker","roomId":"upvun52beu","name":"t_1qo382ae6n的房间","status":"playing","serverNow":"2026-12-01T09:23:52.647Z","ownerUsername":"t_1qo382ae6n","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":-1950,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_1qo382ae6n","isOwner":true,"chipBalance":-1950 …(共 2311 字符，已截断)
+CHECK [PASS] A 跟注（全下 1000）
+   A 视角 lastHandResult.you: {"participated":true,"delta":-1000,"balanceBefore":-950,"balanceAfter":-1950}
+CHECK [PASS] 余额继续扣：−950→−1950
+
+== 4 第 3 手：A 赢
+> [A] PUT /api/test/rooms/upvun52beu/poker/next-deck {"cards":["As","2c","Ah","7d","8h","Kd","Qs","9h","6d","5c","Td","3s"]}  (造数入口，带令牌头)
+< 204 
+> [A] POST /api/rooms/upvun52beu/poker/actions {"handNo":3,"action":"allin"}
+< 200 {"game":"poker","roomId":"upvun52beu","name":"t_1qo382ae6n的房间","status":"playing","serverNow":"2026-12-01T09:23:57.835Z","ownerUsername":"t_1qo382ae6n","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":-1950,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_1qo382ae6n","isOwner":true,"chipBalance":-1950 …(共 2405 字符，已截断)
+CHECK [PASS] A 全下
+> [B] POST /api/rooms/upvun52beu/poker/actions {"handNo":3,"action":"call"}
+< 200 {"game":"poker","roomId":"upvun52beu","name":"t_1qo382ae6n的房间","status":"playing","serverNow":"2026-12-01T09:23:57.844Z","ownerUsername":"t_1qo382ae6n","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":1,"chipBalance":2000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_1qo382ae6n","isOwner":true,"chipBalance":-950, …(共 2582 字符，已截断)
+   A 视角 lastHandResult.you: {"participated":true,"delta":1000,"balanceBefore":-1950,"balanceAfter":-950}
+CHECK [PASS] A 本手 +1000，−1950→−950
+> [B] GET /api/me
+< 200 {"user":{"id":307,"username":"t_vfovoaqzso","xiangqiScore":1000,"chipBalance":2000},"currentRoom":{"roomId":"upvun52beu","game":"poker","mode":"online","name":"t_1qo382ae6n的房间","status":"playing","activeGame":false,"reconnectDeadline":null,"url":"/poker/upvun52beu"}}
+CHECK [PASS] B 余额 2000（1000+1000+1000−1000）
+
+== 5 A 离开房间、退出、重新登录：余额不变
+> [A] POST /api/rooms/upvun52beu/leave {}
+< 204 
+CHECK [PASS] A 离开房间
+> [B] POST /api/rooms/upvun52beu/leave {}
+< 204 
+> [A] POST /api/auth/logout {}
+< 204 
+> [A] POST /api/auth/login {"username":"t_1qo382ae6n","password":"***"}
+< 200 {"user":{"id":306,"username":"t_1qo382ae6n","xiangqiScore":1000,"chipBalance":-950}}
+> [A] GET /api/me
+< 200 {"user":{"id":306,"username":"t_1qo382ae6n","xiangqiScore":1000,"chipBalance":-950},"currentRoom":null}
+CHECK [PASS] 重新登录后余额 −950
+
+== 6 A 换到新的德州房（加电脑）：照常入局，额度 1000
+> [A] POST /api/rooms {"game":"poker"}
+< 201 {"room":{"roomId":"hynglokzst","game":"poker","mode":"online","name":"t_1qo382ae6n的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/poker/hynglokzst"}}
+> [A] POST /api/rooms/hynglokzst/poker/bots {"seat":1}
+< 200 {"game":"poker","roomId":"hynglokzst","name":"t_1qo382ae6n的房间","status":"waiting","serverNow":"2026-12-01T09:23:57.910Z","ownerUsername":"t_1qo382ae6n","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":-950,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_1qo382ae6n","isOwner":true,"chipBalance":-950,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":false,"folded":false,"allIn":false,"stack":1000,"streetBet":0,"handBet":0,"lastAction":null,"holeCards":null},{"seat":1,"ki …(共 1072 字符，已截断)
+CHECK [PASS] 加电脑
+CHECK [PASS] 新房座位显示余额 −950
+> [A] POST /api/rooms/hynglokzst/poker/start {}
+< 200 {"game":"poker","roomId":"hynglokzst","name":"t_1qo382ae6n的房间","status":"playing","serverNow":"2026-12-01T09:23:57.914Z","ownerUsername":"t_1qo382ae6n","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":-950,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_1qo382ae6n","isOwner":true,"chipBalance":-950,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":990,"streetBet":10,"handBet":10,"lastAction":{"action":"sb","amount":10,"auto":nu …(共 1524 字符，已截断)
+CHECK [PASS] 余额为负的 A 可以开始
+> [A] GET /api/rooms/hynglokzst/state
+< 200 {"game":"poker","roomId":"hynglokzst","name":"t_1qo382ae6n的房间","status":"playing","serverNow":"2026-12-01T09:23:57.916Z","ownerUsername":"t_1qo382ae6n","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":-950,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_1qo382ae6n","isOwner":true,"chipBalance":-950,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":990,"streetBet":10,"handBet":10,"lastAction":{"action":"sb","amount":10,"auto":null},"holeCards":["Jd","4d"]},{"seat":1,"kind":"bot","username":"电脑 1","isOwner":false,"chipBalance":null,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":980,"streetBet":20,"handBet":20,"lastAction":{"action":"bb","amount":20,"auto":null},"holeCards":null},null,null,null,null,null,null,null],"hand":{"handNo":1,"dealerSeat":0,"smallBlindSeat":0,"bigBlindSeat":1,"street":"preflop","board":[],"pot":30,"currentBet":20,"toActSeat":0,"actionDeadline":"2026-12-01T09:24:27.914Z","yourOptions":{"canFold":true,"canCheck":false,"callAmount":10,"canRaise":true,"minRaiseTo":40,"maxRaiseTo":1000,"handRankName":"高牌"}},"lastHandResult":null,"nextHandAt":null,"log":[{"time":"2026-12-01T09:23:57.907Z","text":"t_1qo382ae6n 创建了房间"},{"time":"2026-12-01T09:23:57.910Z","text":"房主加入了电脑玩家「电脑 1」"},{"time":"2026-12-01T09:23:57.914Z","text":"第 1 …(共 1524 字符，已截断)
+CHECK [PASS] A 入局，本手额度 1000
+> [A] GET /api/me
+< 200 {"user":{"id":306,"username":"t_1qo382ae6n","xiangqiScore":1000,"chipBalance":-950},"currentRoom":{"roomId":"hynglokzst","game":"poker","mode":"online","name":"t_1qo382ae6n的房间","status":"playing","activeGame":true,"reconnectDeadline":null,"url":"/poker/hynglokzst"}}
+CHECK [PASS] 换房后余额仍 −950
+> [A] POST /api/rooms/hynglokzst/leave {}
+< 204 
+
+== 清理：经造数入口 7 删除本次创建的测试账号
+> [A] DELETE /api/test/users/t_1qo382ae6n  (造数入口，带令牌头)
+< 204 
+> [B] DELETE /api/test/users/t_vfovoaqzso  (造数入口，带令牌头)
+< 204 
+
+# 合计: CHECK PASS 23, FAIL 0

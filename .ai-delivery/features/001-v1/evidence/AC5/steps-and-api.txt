@@ -1,0 +1,46 @@
+# AC5 人机对战 — 操作步骤与接口记录（重跑）
+# 环境: AIDH_SERVICE_WEB_URL (https://cand-a9960465e059.eastus2.cloudapp.azure.com)
+# 执行时间(UTC): 2026-12-01T09:24:52.717Z
+# 说明: 由仓库外的临时脚本经公开接口与可测性约定的造数入口执行；口令、Cookie 与造数令牌已省略。
+
+> [A] POST /api/auth/register {"username":"t_f9m2txewg2","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":344,"username":"t_f9m2txewg2","xiangqiScore":1000,"chipBalance":1000}}
+> [A] POST /api/auth/login {"username":"t_f9m2txewg2","password":"***"}
+< 200 {"user":{"id":344,"username":"t_f9m2txewg2","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE A = t_f9m2txewg2
+
+== 1 开始和电脑的对局
+> [A] POST /api/xiangqi/ai-games {}
+< 201 {"room":{"roomId":"kkzu2kbxfj","game":"xiangqi","mode":"ai","name":"t_f9m2txewg2的房间","status":"playing","activeGame":true,"reconnectDeadline":null,"url":"/xiangqi/kkzu2kbxfj"}}
+CHECK [PASS] 201，mode=ai，直接开局
+CHECK [PASS] 玩家执红先走，对手 isBot=true
+
+== 2 连续对弈：玩家每步随机选合法着（优先吃子），逐个独立核对电脑着法
+   电脑第 1 着（1224 ms）：a9→b9 movedAs=rook 翻开为 pawn 吃 elephant | 黑子=true 按位置类型/身份=true 几何=true
+   电脑第 2 着（1221 ms）：i9→h9 movedAs=rook 翻开为 rook 吃 pawn | 黑子=true 按位置类型/身份=true 几何=true
+   电脑第 3 着（1524 ms）：h7→h4 movedAs=cannon 翻开为 cannon | 黑子=true 按位置类型/身份=true 几何=true
+   电脑第 4 着（1221 ms）：b7→a7 movedAs=cannon 翻开为 advisor | 黑子=true 按位置类型/身份=true 几何=true
+   电脑第 5 着（1524 ms）：h4→h7 movedAs=cannon | 黑子=true 按位置类型/身份=true 几何=true
+   电脑第 6 着（1527 ms）：h7→h1 movedAs=cannon | 黑子=true 按位置类型/身份=true 几何=true
+   电脑第 7 着（1222 ms）：f9→e8 movedAs=advisor 翻开为 pawn | 黑子=true 按位置类型/身份=true 几何=true
+   电脑第 8 着（1221 ms）：a7→b8 movedAs=advisor | 黑子=true 按位置类型/身份=true 几何=true
+   电脑第 9 着（917 ms）：g9→e7 movedAs=elephant 翻开为 horse | 黑子=true 按位置类型/身份=true 几何=true
+   电脑第 10 着（1222 ms）：h1→f1 movedAs=cannon | 黑子=true 按位置类型/身份=true 几何=true
+   电脑第 11 着（1223 ms）：e7→g6 movedAs=horse 吃 cannon | 黑子=true 按位置类型/身份=true 几何=true
+   电脑第 12 着（1222 ms）：h9→h0 movedAs=rook | 黑子=true 按位置类型/身份=true 几何=true
+   电脑第 13 着（1220 ms）：h0→g0 movedAs=rook 吃 rook | 黑子=true 按位置类型/身份=true 几何=true
+
+== 3 结果
+> [A] GET /api/rooms/kkzu2kbxfj/state
+< 200 {"game":"xiangqi","roomId":"kkzu2kbxfj","name":"t_f9m2txewg2的房间","mode":"ai","status":"ended","serverNow":"2026-12-01T09:25:09.432Z","you":{"side":"red"},"players":{"red":{"username":"t_f9m2txewg2","isBot":false,"xiangqiScore":null,"connected":true,"reconnectDeadline":null},"black":{"username":"电脑","isBot":true,"xiangqiScore":null,"connected":true,"reconnectDeadline":null}},"gameNo":1,"board":[{"square":"a0","side":"red","hidden":true,"positionType":"rook","type":null},{"square":"b0","side":"red","hidden":true,"positionType":"horse","type":null},{"square":"c0","side":"red","hidden":true,"positionType":"elephant","type":null},{"square":"d0","side":"red","hidden":true,"positionType":"advisor","type":null},{"square":"e0","side":"red","hidden":false,"positionType":null,"type":"king"},{"square":"g0","side":"black","hidden":false,"positionType":null,"type":"rook"},{"square":"e1","side":"red","hidden":false,"positionType":null,"type":"pawn"},{"square":"f1","side":"black","hidden":false,"positionType":null,"type":"cannon"},{"square":"e2","side":"red","hidden":false,"positionType":null,"type":"pawn"},{"square":"a3","side":"red","hidden":true,"positionType":"pawn","type":null},{"square":"e3","side":"red","hidden":true,"positionType":"pawn","type":null},{"square":"g3","side":"red","hidden":true,"positionType":"pawn","type":null},{"square":"c4","side":"red","hidden":false,"positionType":null,"type":"horse"},{"square":"i4","side":"red","hidden":false,"positionType":null,"type":"cannon"},{ …(共 6356 字符，已截断)
+CHECK [PASS] 电脑共走 13 着，按独立规则核对 0 不符（实际不符 0）
+CHECK [PASS] 对局一直进行到结束：status=ended，result={"winner":"black","reason":"checkmate","scored":false,"scores":null}，玩家共走 13 步，用时 17 秒
+> [A] GET /api/me
+< 200 {"user":{"id":344,"username":"t_f9m2txewg2","xiangqiScore":1000,"chipBalance":1000},"currentRoom":{"roomId":"kkzu2kbxfj","game":"xiangqi","mode":"ai","name":"t_f9m2txewg2的房间","status":"ended","activeG …(共 265 字符，已截断)
+CHECK [PASS] 人机对局不计分，积分仍为 1000
+
+== 清理：经造数入口 7 删除本次创建的测试账号
+> [A] DELETE /api/test/users/t_f9m2txewg2  (造数入口，带令牌头)
+< 204 
+
+# 合计: CHECK PASS 5, FAIL 0
