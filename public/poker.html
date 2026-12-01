@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>德州扑克 · DeonGame</title><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/poker.css"></head>
+<body>
+<header class="topbar" id="topbar"><a class="logo" href="/lobby">Deon<span>Game</span></a></header>
+<main class="pk-wrap">
+  <div class="pk-head">
+    <h2 id="room-name">德州扑克</h2>
+    <span class="info">无限注 · 盲注 10/20 · 每手额度 1,000 · 每次行动 30 秒</span>
+    <span class="spacer"></span>
+    <span class="info" id="seat-count"></span>
+    <button type="button" class="btn" id="btn-leave">离开房间</button>
+  </div>
+  <div id="notice"></div>
+  <div class="table-area" id="table"><div class="felt"></div><div class="center"><div class="hint">正在进入牌桌…</div></div></div>
+  <div class="action-bar" id="action-bar"></div>
+  <div class="pk-log" id="pk-log" aria-label="牌局记录" role="log"></div>
+</main>
+<script type="module" src="/js/poker.js"></script>
+</body>
+</html>

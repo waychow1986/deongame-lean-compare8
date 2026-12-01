@@ -1,0 +1,38 @@
+# AC1/steps-and-api.txt  candidate=25e73b746d5bbe706f3a14d3507c560703e0509d  base=https://cand-a9960465e059.eastus2.cloudapp.azure.com  started=2026-12-01T09:42:49.954Z
+# 口令、Cookie 与造数令牌均已省略
+SCREENSHOT 01-register-empty.png (t_4vw4gh2tzx)
+URL after register: https://cand-a9960465e059.eastus2.cloudapp.azure.com/login?notice=registered&username=t_4vw4gh2tzx
+CHECK [PASS] 注册后回到登录页并提示注册成功
+SCREENSHOT 02-after-register-login.png (t_4vw4gh2tzx)
+topbar score=1,000 chips=1,000
+CHECK [PASS] 新账号登录进入大厅，积分 1000、余额 1000
+SCREENSHOT 03-lobby-after-login.png (t_4vw4gh2tzx)
+GET /api/me -> {"id":389,"username":"t_4vw4gh2tzx","xiangqiScore":1000,"chipBalance":1000}
+CHECK [PASS] 用户名 t_4vw4gh2tzx 注册被拒并提示已被占用
+SCREENSHOT 04-dup-same.png (t_wps5x9cij2)
+CHECK [PASS] 用户名 T_4VW4GH2TZX 注册被拒并提示已被占用
+SCREENSHOT 05-dup-case.png (t_wps5x9cij2)
+t_wps5x9cij2 POST /api/auth/register {"username":"t_4vw4gh2tzx","password":"***","confirmPassword":"***"} -> 409 {"error":{"code":"USERNAME_TAKEN","message":"这个用户名已被占用","details":{"fields":{"username":"这个用户名已被占用"}}}}
+CHECK [PASS] 接口重复注册 409 USERNAME_TAKEN
+alerts: ["用户名为 3～16 个字符，只能用中文、英文字母、数字和下划线","密码长度为 6～32 位","两次输入的密码不一致"]
+CHECK [PASS] 格式不符时在对应输入项旁说明原因
+SCREENSHOT 06-format-errors.png (t_wps5x9cij2)
+t_wps5x9cij2 POST /api/auth/register {"username":"ab","password":"***","confirmPassword":"***"} -> 400 {"error":{"code":"VALIDATION_FAILED","message":"用户名为 3～16 个字符，只能用中文、英文字母、数字和下划线","details":{"fields":{"username":"用户名为 3～16 个字符，只能用中文、英文字母、数字和下划线"}}}}
+CHECK [PASS] 用户名 2 位 被拒 400
+t_wps5x9cij2 POST /api/auth/register {"username":"aaaaaaaaaaaaaaaaa","password":"***","confirmPassword":"***"} -> 400 {"error":{"code":"VALIDATION_FAILED","message":"用户名为 3～16 个字符，只能用中文、英文字母、数字和下划线","details":{"fields":{"username":"用户名为 3～16 个字符，只能用中文、英文字母、数字和下划线"}}}}
+CHECK [PASS] 用户名 17 位 被拒 400
+t_wps5x9cij2 POST /api/auth/register {"username":"t_x-!y","password":"***","confirmPassword":"***"} -> 400 {"error":{"code":"VALIDATION_FAILED","message":"用户名为 3～16 个字符，只能用中文、英文字母、数字和下划线","details":{"fields":{"username":"用户名为 3～16 个字符，只能用中文、英文字母、数字和下划线"}}}}
+CHECK [PASS] 含非法字符 被拒 400
+t_wps5x9cij2 POST /api/auth/register {"username":"t_vm57bj","password":"***","confirmPassword":"***"} -> 400 {"error":{"code":"VALIDATION_FAILED","message":"密码长度为 6～32 位","details":{"fields":{"password":"密码长度为 6～32 位"}}}}
+CHECK [PASS] 密码 5 位 被拒 400
+t_wps5x9cij2 POST /api/auth/register {"username":"t_f18e6u","password":"***","confirmPassword":"***"} -> 400 {"error":{"code":"VALIDATION_FAILED","message":"密码长度为 6～32 位","details":{"fields":{"password":"密码长度为 6～32 位"}}}}
+CHECK [PASS] 密码 33 位 被拒 400
+t_wps5x9cij2 POST /api/auth/register {"username":"t_y2e7l4","password":"***","confirmPassword":"***"} -> 400 {"error":{"code":"VALIDATION_FAILED","message":"两次输入的密码不一致","details":{"fields":{"confirmPassword":"两次输入的密码不一致"}}}}
+CHECK [PASS] 两次不一致 被拒 400
+t_wps5x9cij2 POST /api/auth/register {"username":"t_3e3whtvxzwsbhk","password":"***","confirmPassword":"***"} -> 201 {"user":{"id":393,"username":"t_3e3whtvxzwsbhk","xiangqiScore":1000,"chipBalance":1000}}
+CHECK [PASS] 用户名 16 位 + 密码 32 位（上界）注册成功
+t_wps5x9cij2 POST /api/auth/register {"username":"t_8","password":"***","confirmPassword":"***"} -> 201 {"user":{"id":394,"username":"t_8","xiangqiScore":1000,"chipBalance":1000}}
+CHECK [PASS] 用户名 3 位 + 密码 6 位（下界）注册成功
+t_4vw4gh2tzx POST /api/auth/login {"username":"t_4vw4gh2tzx","password":"***"} -> 200 {"user":{"id":389,"username":"t_4vw4gh2tzx","xiangqiScore":1000,"chipBalance":1000}}
+CHECK [PASS] 新注册账号可经接口登录
+# TOTAL PASS 15 FAIL 0  ended=2026-12-01T09:42:55.871Z

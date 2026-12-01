@@ -1,0 +1,209 @@
+{
+  "game": "xiangqi",
+  "roomId": "umqffidwxv",
+  "name": "t_1viltlt1vk的房间",
+  "mode": "online",
+  "status": "playing",
+  "serverNow": "2026-12-01T09:49:06.771Z",
+  "you": {
+    "side": "red"
+  },
+  "players": {
+    "red": {
+      "username": "t_1viltlt1vk",
+      "isBot": false,
+      "xiangqiScore": 1000,
+      "connected": true,
+      "reconnectDeadline": null
+    },
+    "black": {
+      "username": "t_hvg7coyln8",
+      "isBot": false,
+      "xiangqiScore": 1000,
+      "connected": true,
+      "reconnectDeadline": null
+    }
+  },
+  "gameNo": 1,
+  "board": [
+    {
+      "square": "e0",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "king"
+    },
+    {
+      "square": "g1",
+      "side": "black",
+      "hidden": false,
+      "positionType": null,
+      "type": "elephant"
+    },
+    {
+      "square": "c2",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "advisor"
+    },
+    {
+      "square": "e3",
+      "side": "red",
+      "hidden": true,
+      "positionType": "pawn",
+      "type": null
+    },
+    {
+      "square": "f3",
+      "side": "black",
+      "hidden": false,
+      "positionType": null,
+      "type": "advisor"
+    },
+    {
+      "square": "a6",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "elephant"
+    },
+    {
+      "square": "d7",
+      "side": "black",
+      "hidden": false,
+      "positionType": null,
+      "type": "pawn"
+    },
+    {
+      "square": "h8",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "advisor"
+    },
+    {
+      "square": "e9",
+      "side": "black",
+      "hidden": false,
+      "positionType": null,
+      "type": "king"
+    }
+  ],
+  "turn": "black",
+  "moveNumber": 9,
+  "turnDeadline": "2026-12-01T09:50:05.517Z",
+  "inCheck": null,
+  "legalMoves": null,
+  "lastMove": {
+    "n": 9,
+    "side": "red",
+    "from": "c8",
+    "to": "a6",
+    "movedAs": "elephant",
+    "revealed": null,
+    "captured": null,
+    "check": false
+  },
+  "moves": [
+    {
+      "n": 9,
+      "side": "red",
+      "from": "c8",
+      "to": "a6",
+      "movedAs": "elephant",
+      "revealed": null,
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 8,
+      "side": "black",
+      "from": "i3",
+      "to": "g1",
+      "movedAs": "elephant",
+      "revealed": null,
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 7,
+      "side": "red",
+      "from": "g7",
+      "to": "h8",
+      "movedAs": "advisor",
+      "revealed": null,
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 6,
+      "side": "black",
+      "from": "e4",
+      "to": "f3",
+      "movedAs": "advisor",
+      "revealed": null,
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 5,
+      "side": "red",
+      "from": "d1",
+      "to": "c2",
+      "movedAs": "advisor",
+      "revealed": null,
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 4,
+      "side": "black",
+      "from": "d5",
+      "to": "e4",
+      "movedAs": "advisor",
+      "revealed": null,
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 3,
+      "side": "red",
+      "from": "a6",
+      "to": "c8",
+      "movedAs": "elephant",
+      "revealed": null,
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 2,
+      "side": "black",
+      "from": "g5",
+      "to": "i3",
+      "movedAs": "elephant",
+      "revealed": null,
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 1,
+      "side": "red",
+      "from": "c4",
+      "to": "a6",
+      "movedAs": "elephant",
+      "revealed": null,
+      "captured": null,
+      "check": false
+    }
+  ],
+  "captured": {
+    "red": [],
+    "black": []
+  },
+  "result": null,
+  "rematch": {
+    "red": false,
+    "black": false
+  }
+}

@@ -1,0 +1,69 @@
+# AC3 大厅 — 操作步骤与接口记录（重跑）
+# 环境: AIDH_SERVICE_WEB_URL (https://cand-a9960465e059.eastus2.cloudapp.azure.com)
+# 执行时间(UTC): 2026-12-01T09:20:14.502Z
+# 说明: 由仓库外的临时脚本经公开接口与可测性约定的造数入口执行；口令、Cookie 与造数令牌已省略。
+
+> [A] POST /api/auth/register {"username":"t_pcmso704mn","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":280,"username":"t_pcmso704mn","xiangqiScore":1000,"chipBalance":1000}}
+> [A] POST /api/auth/login {"username":"t_pcmso704mn","password":"***"}
+< 200 {"user":{"id":280,"username":"t_pcmso704mn","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE A = t_pcmso704mn
+> [B] POST /api/auth/register {"username":"t_04at2apel1","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":281,"username":"t_04at2apel1","xiangqiScore":1000,"chipBalance":1000}}
+> [B] POST /api/auth/login {"username":"t_04at2apel1","password":"***"}
+< 200 {"user":{"id":281,"username":"t_04at2apel1","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE B = t_04at2apel1
+> [C] POST /api/auth/register {"username":"t_juw8j5wit2","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":282,"username":"t_juw8j5wit2","xiangqiScore":1000,"chipBalance":1000}}
+> [C] POST /api/auth/login {"username":"t_juw8j5wit2","password":"***"}
+< 200 {"user":{"id":282,"username":"t_juw8j5wit2","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE C = t_juw8j5wit2
+> [D] POST /api/auth/register {"username":"t_fybuca4m06","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":283,"username":"t_fybuca4m06","xiangqiScore":1000,"chipBalance":1000}}
+> [D] POST /api/auth/login {"username":"t_fybuca4m06","password":"***"}
+< 200 {"user":{"id":283,"username":"t_fybuca4m06","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE D = t_fybuca4m06
+
+== 1 A 建象棋房、D 建德州房、C 开人机对局
+> [A] POST /api/rooms {"game":"xiangqi"}
+< 201 {"room":{"roomId":"xdb2f4t4yc","game":"xiangqi","mode":"online","name":"t_pcmso704mn的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/xiangqi/xdb2f4t4yc"}}
+> [D] POST /api/rooms {"game":"poker"}
+< 201 {"room":{"roomId":"dxaeanlyj1","game":"poker","mode":"online","name":"t_fybuca4m06的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/poker/dxaeanlyj1"}}
+> [C] POST /api/xiangqi/ai-games {}
+< 201 {"room":{"roomId":"coizd2fo6v","game":"xiangqi","mode":"ai","name":"t_juw8j5wit2的房间","status":"playing","activeGame":true,"reconnectDeadline":null,"url":"/xiangqi/coizd2fo6v"}}
+
+== 2 B 查看大厅房间列表
+> [B] GET /api/rooms?game=all&page=1&pageSize=50
+< 200 {"items":[{"roomId":"dxaeanlyj1","name":"t_fybuca4m06的房间","game":"poker","owner":{"username":"t_fybuca4m06","xiangqiScore":null},"seats":{"taken":1,"max":9,"bots":0},"status":"waiting","joinNote":null,"createdAt":"2026-12-01T09:20:14.869Z"},{"roomId":"xdb2f4t4yc","name":"t_pcmso704mn的房间","game":"xiangqi","owner":{"username":"t_pcmso704mn","xiangqiScore":1000},"seats":{"taken":1,"max":2,"bots":0},"status":"waiting","joinNote":null,"createdAt":"2026-12-01T09:20:14.865Z"}],"page":1,"pageSize":50,"total":2}
+CHECK [PASS] A 的象棋房出现在 B 的列表中
+CHECK [PASS] D 的德州房出现在 B 的列表中
+CHECK [PASS] C 的人机房不在列表中
+CHECK [PASS] 象棋房 1/2、带房主积分
+CHECK [PASS] 德州房人数上限 9
+
+== 3 按游戏筛选
+> [B] GET /api/rooms?game=xiangqi&pageSize=50
+< 200 {"items":[{"roomId":"xdb2f4t4yc","name":"t_pcmso704mn的房间","game":"xiangqi","owner":{"username":"t_pcmso704mn","xiangqiScore":1000},"seats":{"taken":1,"max":2,"bots":0},"status":"waiting","joinNote":null,"createdAt":"2026-12-01T09:20:14.865Z"}],"page":1,"pageSize":50,"total":1}
+CHECK [PASS] 象棋筛选只含象棋房
+> [B] GET /api/rooms?game=poker&pageSize=50
+< 200 {"items":[{"roomId":"dxaeanlyj1","name":"t_fybuca4m06的房间","game":"poker","owner":{"username":"t_fybuca4m06","xiangqiScore":null},"seats":{"taken":1,"max":9,"bots":0},"status":"waiting","joinNote":null,"createdAt":"2026-12-01T09:20:14.869Z"}],"page":1,"pageSize":50,"total":1}
+CHECK [PASS] 德州筛选只含德州房
+
+== 4 象棋房满两人后从列表消失
+> [B] POST /api/rooms/xdb2f4t4yc/join {}
+< 200 {"room":{"roomId":"xdb2f4t4yc","game":"xiangqi","mode":"online","name":"t_pcmso704mn的房间","status":"playing","activeGame":true,"reconnectDeadline":null,"url":"/xiangqi/xdb2f4t4yc"}}
+> [C] GET /api/rooms?game=all&pageSize=50
+< 200 {"items":[{"roomId":"dxaeanlyj1","name":"t_fybuca4m06的房间","game":"poker","owner":{"username":"t_fybuca4m06","xiangqiScore":null},"seats":{"taken":1,"max":9,"bots":0},"status":"waiting","joinNote":null,"createdAt":"2026-12-01T09:20:14.869Z"}],"page":1,"pageSize":50,"total":1}
+CHECK [PASS] 开局后的象棋房不再列出
+
+== 清理：经造数入口 7 删除本次创建的测试账号
+> [A] DELETE /api/test/users/t_pcmso704mn  (造数入口，带令牌头)
+< 204 
+> [B] DELETE /api/test/users/t_04at2apel1  (造数入口，带令牌头)
+< 204 
+> [C] DELETE /api/test/users/t_juw8j5wit2  (造数入口，带令牌头)
+< 204 
+> [D] DELETE /api/test/users/t_fybuca4m06  (造数入口，带令牌头)
+< 204 
+
+# 合计: CHECK PASS 8, FAIL 0

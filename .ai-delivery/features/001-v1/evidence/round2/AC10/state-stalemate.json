@@ -1,0 +1,124 @@
+{
+  "game": "xiangqi",
+  "roomId": "9siivzaoh5",
+  "name": "t_0km6dztzb6的房间",
+  "mode": "online",
+  "status": "ended",
+  "serverNow": "2026-12-01T09:48:15.537Z",
+  "you": {
+    "side": "red"
+  },
+  "players": {
+    "red": {
+      "username": "t_jh5wwtkxxv",
+      "isBot": false,
+      "xiangqiScore": 1000,
+      "connected": true,
+      "reconnectDeadline": null
+    },
+    "black": {
+      "username": "t_0km6dztzb6",
+      "isBot": false,
+      "xiangqiScore": 1000,
+      "connected": true,
+      "reconnectDeadline": null
+    }
+  },
+  "gameNo": 2,
+  "board": [
+    {
+      "square": "e0",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "king"
+    },
+    {
+      "square": "d1",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "rook"
+    },
+    {
+      "square": "f1",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "rook"
+    },
+    {
+      "square": "e3",
+      "side": "red",
+      "hidden": true,
+      "positionType": "pawn",
+      "type": null
+    },
+    {
+      "square": "a8",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "rook"
+    },
+    {
+      "square": "e9",
+      "side": "black",
+      "hidden": false,
+      "positionType": null,
+      "type": "king"
+    }
+  ],
+  "turn": "black",
+  "moveNumber": 1,
+  "turnDeadline": null,
+  "inCheck": null,
+  "legalMoves": null,
+  "lastMove": {
+    "n": 1,
+    "side": "red",
+    "from": "a7",
+    "to": "a8",
+    "movedAs": "rook",
+    "revealed": null,
+    "captured": null,
+    "check": false
+  },
+  "moves": [
+    {
+      "n": 1,
+      "side": "red",
+      "from": "a7",
+      "to": "a8",
+      "movedAs": "rook",
+      "revealed": null,
+      "captured": null,
+      "check": false
+    }
+  ],
+  "captured": {
+    "red": [],
+    "black": []
+  },
+  "result": {
+    "winner": "red",
+    "reason": "stalemate",
+    "scored": true,
+    "scores": {
+      "red": {
+        "before": 990,
+        "after": 1000,
+        "delta": 10
+      },
+      "black": {
+        "before": 1010,
+        "after": 1000,
+        "delta": -10
+      }
+    }
+  },
+  "rematch": {
+    "red": false,
+    "black": false
+  }
+}

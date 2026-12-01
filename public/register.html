@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>注册 · DeonGame</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<header class="topbar" id="topbar"><a class="logo" href="/login">Deon<span>Game</span></a><div class="spacer"></div><a class="top-link" href="/login">登录</a><a class="top-link" href="/register">注册</a></header>
+<main class="auth-wrap">
+  <div class="card auth-card">
+    <h1>注册账号</h1>
+    <div class="muted">只需要用户名和密码，不需要手机号或邮箱。</div>
+    <div id="msg"></div>
+    <form id="f" novalidate>
+      <div class="field"><label for="u">用户名</label><input id="u" name="username" placeholder="3–16 个字符" autocomplete="username" maxlength="32" aria-describedby="u-hint uerr">
+        <div class="hint" id="u-hint">3–16 个字符，可用中文、英文字母、数字和下划线</div>
+        <div class="errmsg" id="uerr" role="alert"></div></div>
+      <div class="field"><label for="p">密码</label><input id="p" name="password" type="password" placeholder="6–32 位" autocomplete="new-password" maxlength="64" aria-describedby="p-hint perr">
+        <div class="hint" id="p-hint">6–32 位</div>
+        <div class="errmsg" id="perr" role="alert"></div></div>
+      <div class="field"><label for="p2">确认密码</label><input id="p2" name="confirmPassword" type="password" autocomplete="new-password" maxlength="64" aria-describedby="p2err">
+        <div class="errmsg" id="p2err" role="alert"></div></div>
+      <div class="alert info small">新账号初始：象棋积分 1,000，德州扑克筹码余额 1,000。</div>
+      <button class="btn primary block lg" type="submit" id="submit">注册</button>
+    </form>
+    <p class="muted small" style="text-align:center;margin-top:16px">已有账号？<a href="/login">去登录</a></p>
+  </div>
+</main>
+<script type="module" src="/js/register.js"></script>
+</body>
+</html>

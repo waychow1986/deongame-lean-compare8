@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>大厅 · DeonGame</title><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/lobby.css"></head>
+<body>
+<header class="topbar" id="topbar"><a class="logo" href="/lobby">Deon<span>Game</span></a></header>
+<main class="container">
+  <div id="banner"></div>
+
+  <div class="games">
+    <section class="card game g-xq" role="region" aria-labelledby="g-xq-title">
+      <div class="cover xq" aria-hidden="true">帥</div>
+      <div style="flex:1">
+        <h3 id="g-xq-title">中国象棋（盲棋）</h3>
+        <p>将帅明摆，其余棋子打乱盖上；暗子按所在位置的棋子走第一步，走完翻开。联机对局胜 +10、负 -10 积分；和电脑对战不计分。</p>
+        <div class="row">
+          <button type="button" class="btn primary" id="btn-create-xq">创建房间</button>
+          <button type="button" class="btn" id="btn-ai">和电脑对战</button>
+        </div>
+      </div>
+    </section>
+    <section class="card game g-pk" role="region" aria-labelledby="g-pk-title">
+      <div class="cover pk" aria-hidden="true">♠</div>
+      <div style="flex:1">
+        <h3 id="g-pk-title">德州扑克</h3>
+        <p>无限注，盲注 10/20。每手不论余额多少都按 1,000 参加，输赢计入筹码余额，余额可以是负数，照常继续玩。2–9 人，房主可加电脑玩家补位。</p>
+        <div class="row">
+          <button type="button" class="btn primary" id="btn-create-pk">创建房间</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h3 style="margin:0" id="rooms-title">可加入的房间</h3>
+      <span class="muted small" id="live-note">房间列表实时刷新</span>
+    </div>
+    <div class="tabs" role="tablist" aria-label="按游戏筛选">
+      <button type="button" role="tab" data-f="all" class="on" aria-selected="true">全部</button>
+      <button type="button" role="tab" data-f="xiangqi" aria-selected="false">中国象棋（盲棋）</button>
+      <button type="button" role="tab" data-f="poker" aria-selected="false">德州扑克</button>
+    </div>
+    <div id="rooms"><div class="loading">正在加载房间列表…</div></div>
+  </div>
+</main>
+<script type="module" src="/js/lobby.js"></script>
+</body>
+</html>

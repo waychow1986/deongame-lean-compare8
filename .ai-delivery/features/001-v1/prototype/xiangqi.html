@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>中国象棋（盲棋） · DeonGame</title><link rel="stylesheet" href="style.css">
+<style>
+.game-wrap { display: grid; grid-template-columns: 1fr 300px; gap: 20px; max-width: 1080px; margin: 0 auto; padding: 20px; }
+.board-card { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.player-bar { width: 556px; display: flex; align-items: center; gap: 10px; background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; box-shadow: 0 6px 18px rgba(0,0,0,.35); transition: box-shadow .2s, border-color .2s; }
+.player-bar.turn { border-color: var(--success); box-shadow: 0 0 0 1px var(--success), 0 0 22px rgba(34,211,154,.35); }
+.player-bar .nm { font-weight: 600; }
+.player-bar .side { font-size: 12px; padding: 1px 8px; border-radius: 10px; }
+.side.r { background: rgba(255,77,109,.18); color: #ff8aa0; border: 1px solid rgba(255,77,109,.4); } .side.b { background: rgba(255,255,255,.1); color: #e8eaf6; border: 1px solid rgba(255,255,255,.25); }
+.timer { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 700; color: #5d6488; min-width: 64px; text-align: right; }
+.player-bar.turn .timer { color: #fff; text-shadow: 0 0 10px rgba(34,211,154,.8); }
+.timer.low { color: var(--danger) !important; text-shadow: 0 0 10px rgba(255,77,109,.9) !important; }
+.board { position: relative; width: 556px; height: 612px; background: radial-gradient(ellipse at center, #f0cf92, #d9a85e); border-radius: 10px; box-shadow: inset 0 0 0 3px #8a5a24, 0 0 0 6px #2a1a0c, 0 0 0 7px rgba(255,170,60,.5), 0 0 40px rgba(255,140,40,.25), 0 16px 40px rgba(0,0,0,.6); }
+.board svg { position: absolute; left: 0; top: 0; }
+.pc { position: absolute; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-family: "KaiTi","STKaiti","Kaiti SC",serif; font-size: 28px; font-weight: 700; cursor: pointer; user-select: none; transition: left .25s, top .25s; z-index: 2; }
+.pc.face { background: radial-gradient(circle at 40% 35%, #fff8e6, #f1dcae); box-shadow: 0 2px 3px rgba(0,0,0,.35), inset 0 0 0 3px #f1dcae, inset 0 0 0 5px currentColor; }
+.pc.face.r { color: #c41e24; } .pc.face.b { color: #1d1d1d; }
+.pc.back { background: radial-gradient(circle at 40% 35%, #8a6a49, #5b3f26); box-shadow: 0 2px 3px rgba(0,0,0,.4), inset 0 0 0 3px #5b3f26, inset 0 0 0 5px #c9a16b; color: #c9a16b; font-size: 15px; }
+.pc.back.r::after { content: ''; position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #e04a4a; top: 6px; right: 8px; }
+.pc.back.b::after { content: ''; position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #222; top: 6px; right: 8px; border: 1px solid #c9a16b; }
+.pc.sel { transform: scale(1.12); box-shadow: 0 0 0 3px #7c5cff, 0 0 18px rgba(124,92,255,.9), 0 6px 12px rgba(0,0,0,.35); }
+.pc.flip { animation: flip .5s; }
+@keyframes flip { 0% { transform: rotateY(90deg); } 100% { transform: rotateY(0); } }
+.pc.checked { animation: pulse 1s infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(255,77,109,.7), 0 0 24px rgba(255,77,109,.9); } }
+.dot { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: rgba(34,211,154,.9); box-shadow: 0 0 10px rgba(34,211,154,.9); z-index: 3; cursor: pointer; }
+.dot.cap { width: 54px; height: 54px; margin: -27px 0 0 -27px; background: transparent; border: 3px solid rgba(255,77,109,.9); box-shadow: 0 0 14px rgba(255,77,109,.7); }
+.last { position: absolute; width: 54px; height: 54px; margin: -27px 0 0 -27px; border: 2px dashed #7c5cff; border-radius: 6px; z-index: 1; }
+.side-panel .card { margin-bottom: 14px; padding: 14px 16px; }
+.side-panel h4 { margin: 0 0 8px; font-size: 14px; }
+.cap-list { display: flex; flex-wrap: wrap; gap: 4px; min-height: 30px; }
+.mini { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: "KaiTi","STKaiti",serif; font-weight: 700; font-size: 17px;
+  background: #f6e7c4; box-shadow: inset 0 0 0 2px currentColor; position: relative; }
+.mini.r { color: #c41e24; } .mini.b { color: #1d1d1d; }
+.mini.wasdark::after { content: '暗'; position: absolute; right: -4px; bottom: -4px; font-size: 9px; background: #5b3f26; color: #f1dcae; border-radius: 6px; padding: 0 3px; font-family: sans-serif; }
+.hintbox { font-size: 13px; background: rgba(124,92,255,.1); border: 1px solid rgba(124,92,255,.3); border-radius: 8px; padding: 10px 12px; color: #d4ccff; min-height: 44px; }
+.log { font-size: 12px; max-height: 170px; overflow: auto; color: #b6bce0; }
+.log div { padding: 2px 0; border-bottom: 1px dashed rgba(255,255,255,.08); }
+.banner { width: 556px; padding: 10px 14px; border-radius: 8px; font-size: 13px; }
+.result-big { font-size: 34px; font-weight: 800; text-align: center; margin: 6px 0 10px; letter-spacing: 4px; }
+.result-big .pos { text-shadow: 0 0 20px rgba(34,211,154,.8); } .result-big .neg { text-shadow: 0 0 20px rgba(255,77,109,.8); }
+.score-change { text-align: center; font-size: 15px; background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.score-change b { color: var(--gold); font-size: 18px; }
+.waiting { width: 556px; height: 612px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: 12px; text-align: center; }
+.spinner { width: 40px; height: 40px; border: 4px solid #2a3158; border-top-color: #7c5cff; box-shadow: 0 0 20px rgba(124,92,255,.4); border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style></head>
+<body>
+<div class="topbar" id="topbar"></div>
+<div class="game-wrap">
+  <div class="board-card">
+    <div id="top-banner"></div>
+    <div class="player-bar" id="bar-opp"></div>
+    <div id="board-holder"></div>
+    <div class="player-bar" id="bar-me"></div>
+  </div>
+  <div class="side-panel">
+    <div class="card">
+      <h4 id="room-title">小明的房间 · 联机对局</h4>
+      <div class="small muted" id="room-sub"></div>
+    </div>
+    <div class="card"><h4>提示</h4><div class="hintbox" id="hint">轮到你走棋。点选一枚己方棋子。</div></div>
+    <div class="card"><h4>被吃的棋子</h4>
+      <div class="small muted">对方吃掉的我方棋子</div><div class="cap-list" id="cap-mine"></div>
+      <div class="small muted" style="margin-top:6px">我方吃掉的对方棋子</div><div class="cap-list" id="cap-opp"></div>
+      <div class="small muted" style="margin-top:6px">带“暗”标的是未翻开就被吃掉的暗子，已对双方亮出身份。</div>
+    </div>
+    <div class="card"><h4>着法记录</h4><div class="log" id="log"></div></div>
+    <div class="card" id="actions">
+      <button class="btn danger block" onclick="askResign()">认输</button>
+      <div class="small muted" style="margin-top:8px">对局中关闭页面或断网按掉线处理：60 秒内回来可以继续，否则判负。<span class="tbd ok">已定 R11</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="dlg-resign"><div class="dialog">
+  <h2>确定认输吗？</h2>
+  <p id="resign-text">认输后对局立即结束，判你负。</p>
+  <div class="actions"><button class="btn" onclick="P.hide('dlg-resign')">继续下棋</button><button class="btn danger" onclick="P.hide('dlg-resign');endGame('resign')">认输</button></div>
+</div></div>
+
+<div class="mask" id="dlg-result"><div class="dialog">
+  <div class="result-big" id="res-title"></div>
+  <p style="text-align:center" id="res-reason"></p>
+  <div class="score-change" id="res-score"></div>
+  <div id="res-extra"></div>
+  <div class="actions" id="res-actions"></div>
+</div></div>
+<script src="proto.js"></script>
+<script>
+/* ===== 盲棋演示逻辑（原型用，数据写死在本页，不连后端） ===== */
+var st = P.qs('state') || 'normal';
+var mode = P.qs('mode') === 'ai' ? 'ai' : 'online';
+var scoreBefore = P.qs('score') ? +P.qs('score') : 1000;
+var myside = st === 'joined' ? 'b' : 'r';
+var opp = myside === 'r' ? 'b' : 'r';
+var oppName = mode === 'ai' ? '电脑' : '老王';
+var NAMES = { r: { K:'帥', A:'仕', B:'相', N:'傌', R:'俥', C:'炮', P:'兵' }, b: { K:'將', A:'士', B:'象', N:'馬', R:'車', C:'砲', P:'卒' } };
+var CN = { K:'将帅', A:'士', B:'象', N:'马', R:'车', C:'炮', P:'兵' };
+var board, turn, selected = null, targets = [], lastMove = null, over = false, flipIds = {};
+var capMine = [], capOpp = [], logs = [], myTime = 60, oppTime = 60, oppOffline = false, offlineLeft = 60;
+
+function origType(s, r, c) {
+  var rr = s === 'b' ? r : 9 - r;
+  if (rr === 0) return 'RNBAKABNR'[c];
+  if (rr === 2 && (c === 1 || c === 7)) return 'C';
+  if (rr === 3 && c % 2 === 0) return 'P';
+  return null;
+}
+function empty() { var b = []; for (var r = 0; r < 10; r++) { b.push([null,null,null,null,null,null,null,null,null]); } return b; }
+function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function newGame() {
+  board = empty();
+  ['r','b'].forEach(function (s) {
+    var bag = shuffle(['R','R','N','N','B','B','A','A','C','C','P','P','P','P','P']);
+    for (var r = 0; r < 10; r++) for (var c = 0; c < 9; c++) {
+      var o = origType(s, r, c);
+      if (!o) continue;
+      board[r][c] = o === 'K' ? { s: s, t: 'K', h: false } : { s: s, t: bag.pop(), h: true, o: o };
+    }
+  });
+}
+function put(r, c, s, t, hidden) {
+  board[r][c] = hidden ? { s: s, t: shuffle(['R','N','C','P','A','B'])[0], h: true, o: origType(s, r, c) } : { s: s, t: t, h: false };
+}
+function presetMid(withCheck) {
+  board = empty();
+  put(9,4,'r','K'); put(3,2,'r','B'); put(4,5,'r','A'); put(8,0,'r','R'); put(5,6,'r','P');
+  [[9,0],[9,1],[9,3],[9,7],[9,8],[7,1],[7,7],[6,0],[6,8]].forEach(function (p) { put(p[0], p[1], 'r', null, true); });
+  if (!withCheck) put(6,4,'r',null,true);
+  put(0,4,'b','K'); put(2,1,'b','C'); put(6,2,'b','B'); put(4,7,'b','N'); put(1,4,'b','A'); put(1,2,'b','R');
+  [[0,0],[0,1],[0,3],[0,5],[0,7],[0,8],[2,7],[3,0],[3,8]].forEach(function (p) { put(p[0], p[1], 'b', null, true); });
+  if (withCheck) { put(4,4,'b','R'); lastMove = { from: [4,1], to: [4,4] }; }
+  capMine = [{ s:'r', t:'P', d:true }, { s:'r', t:'N', d:false }];
+  capOpp = [{ s:'b', t:'R', d:true }, { s:'b', t:'P', d:false }, { s:'b', t:'A', d:true }];
+  logs = ['…（前 14 步略）', '红 暗子(炮位) → 翻开为 相', '黑 暗子(象位) → 翻开为 象', '红 相 过河至黑方', '黑 象 过河至红方'];
+  if (withCheck) logs.push('黑 車 横移，将军！');
+}
+function inB(r, c) { return r >= 0 && r < 10 && c >= 0 && c < 9; }
+function inPalace(s, r, c) { return c >= 3 && c <= 5 && (s === 'r' ? r >= 7 : r <= 2); }
+function ownHalf(s, r) { return s === 'r' ? r >= 5 : r <= 4; }
+function moveType(p) { return p.h ? p.o : p.t; }
+function pseudo(b, r, c) {
+  var p = b[r][c], s = p.s, out = [], t = moveType(p);
+  function add(rr, cc) { if (inB(rr, cc) && (!b[rr][cc] || b[rr][cc].s !== s)) out.push([rr, cc]); }
+  var i, d;
+  if (t === 'K') [[1,0],[-1,0],[0,1],[0,-1]].forEach(function (v) { if (inPalace(s, r+v[0], c+v[1])) add(r+v[0], c+v[1]); });
+  if (t === 'A') [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(function (v) {
+    // 暗子按士走第一步：正常士的走法（限九宫）；翻开后的士不限九宫、可以过河
+    if (!p.h || inPalace(s, r+v[0], c+v[1])) add(r+v[0], c+v[1]);
+  });
+  if (t === 'B') [[2,2],[2,-2],[-2,2],[-2,-2]].forEach(function (v) {
+    var er = r + v[0]/2, ec = c + v[1]/2;
+    if (!inB(r+v[0], c+v[1]) || b[er][ec]) return;
+    // 暗子按象走第一步：正常象的走法；翻开后的象可以过河
+    if (p.h && !ownHalf(s, r+v[0])) return;
+    add(r+v[0], c+v[1]);
+  });
+  if (t === 'N') [[-2,-1,-1,0],[-2,1,-1,0],[2,-1,1,0],[2,1,1,0],[-1,-2,0,-1],[1,-2,0,-1],[-1,2,0,1],[1,2,0,1]].forEach(function (v) {
+    if (inB(r+v[2], c+v[3]) && !b[r+v[2]][c+v[3]]) add(r+v[0], c+v[1]);
+  });
+  if (t === 'R' || t === 'C') [[1,0],[-1,0],[0,1],[0,-1]].forEach(function (v) {
+    var rr = r + v[0], cc = c + v[1], jumped = false;
+    while (inB(rr, cc)) {
+      if (!b[rr][cc]) { if (!jumped) out.push([rr, cc]); }
+      else {
+        if (t === 'R') { if (b[rr][cc].s !== s) out.push([rr, cc]); break; }
+        if (!jumped) jumped = true; else { if (b[rr][cc].s !== s) out.push([rr, cc]); break; }
+      }
+      rr += v[0]; cc += v[1];
+    }
+  });
+  if (t === 'P') {
+    var f = s === 'r' ? -1 : 1;
+    add(r + f, c);
+    if (!ownHalf(s, r)) { add(r, c - 1); add(r, c + 1); }
+  }
+  return out;
+}
+function findK(b, s) { for (var r = 0; r < 10; r++) for (var c = 0; c < 9; c++) if (b[r][c] && b[r][c].s === s && b[r][c].t === 'K') return [r, c]; return null; }
+function inCheck(b, s) {
+  var k = findK(b, s); if (!k) return true;
+  var ok = findK(b, s === 'r' ? 'b' : 'r');
+  if (ok && ok[1] === k[1]) { // 将帅照面
+    var lo = Math.min(ok[0], k[0]), hi = Math.max(ok[0], k[0]), clear = true;
+    for (var i = lo + 1; i < hi; i++) if (b[i][k[1]]) clear = false;
+    if (clear) return true;
+  }
+  for (var r = 0; r < 10; r++) for (var c = 0; c < 9; c++) {
+    var p = b[r][c];
+    if (p && p.s !== s && pseudo(b, r, c).some(function (m) { return m[0] === k[0] && m[1] === k[1]; })) return true;
+  }
+  return false;
+}
+function sim(r, c, m) { var b = board.map(function (row) { return row.slice(); }); b[m[0]][m[1]] = b[r][c]; b[r][c] = null; return b; }
+function legal(r, c) { var s = board[r][c].s; return pseudo(board, r, c).filter(function (m) { return !inCheck(sim(r, c, m), s); }); }
+function allLegal(s) { var out = []; for (var r = 0; r < 10; r++) for (var c = 0; c < 9; c++) if (board[r][c] && board[r][c].s === s) legal(r, c).forEach(function (m) { out.push({ from: [r, c], to: m }); }); return out; }
+/* ===== 绘制 ===== */
+function X(c) { return 30 + (myside === 'b' ? 8 - c : c) * 62; }
+function Y(r) { return 30 + (myside === 'b' ? 9 - r : r) * 61; }
+function gridSvg() {
+  var s = '<svg width="556" height="612" stroke="#7a4f1d" stroke-width="1.4" fill="none">';
+  for (var r = 0; r < 10; r++) s += '<line x1="30" y1="' + (30 + r*61) + '" x2="526" y2="' + (30 + r*61) + '"/>';
+  for (var c = 0; c < 9; c++) {
+    var x = 30 + c*62;
+    if (c === 0 || c === 8) s += '<line x1="' + x + '" y1="30" x2="' + x + '" y2="579"/>';
+    else s += '<line x1="' + x + '" y1="30" x2="' + x + '" y2="274"/><line x1="' + x + '" y1="335" x2="' + x + '" y2="579"/>';
+  }
+  s += '<line x1="216" y1="30" x2="340" y2="152"/><line x1="340" y1="30" x2="216" y2="152"/>';
+  s += '<line x1="216" y1="457" x2="340" y2="579"/><line x1="340" y1="457" x2="216" y2="579"/>';
+  s += '<text x="110" y="314" fill="#7a4f1d" stroke="none" font-size="26" font-family="KaiTi,STKaiti,serif">楚 河</text>';
+  s += '<text x="370" y="314" fill="#7a4f1d" stroke="none" font-size="26" font-family="KaiTi,STKaiti,serif">汉 界</text>';
+  return s + '</svg>';
+}
+function render() {
+  var h = '<div class="board" id="board">' + gridSvg();
+  if (lastMove) { h += '<div class="last" style="left:' + X(lastMove.from[1]) + 'px;top:' + Y(lastMove.from[0]) + 'px"></div><div class="last" style="left:' + X(lastMove.to[1]) + 'px;top:' + Y(lastMove.to[0]) + 'px"></div>'; }
+  var chk = !over && inCheck(board, turn) ? findK(board, turn) : null;
+  for (var r = 0; r < 10; r++) for (var c = 0; c < 9; c++) {
+    var p = board[r][c]; if (!p) continue;
+    var cls = 'pc ' + (p.h ? 'back ' : 'face ') + p.s;
+    if (selected && selected[0] === r && selected[1] === c) cls += ' sel';
+    if (flipIds[r + ',' + c]) cls += ' flip';
+    if (chk && chk[0] === r && chk[1] === c) cls += ' checked';
+    h += '<div class="' + cls + '" style="left:' + X(c) + 'px;top:' + Y(r) + 'px" onclick="clickSq(' + r + ',' + c + ')">' + (p.h ? '暗' : NAMES[p.s][p.t]) + '</div>';
+  }
+  targets.forEach(function (m) {
+    h += '<div class="dot' + (board[m[0]][m[1]] ? ' cap' : '') + '" style="left:' + X(m[1]) + 'px;top:' + Y(m[0]) + 'px" onclick="clickSq(' + m[0] + ',' + m[1] + ')"></div>';
+  });
+  // 空白交叉点也可点击（用于给出“不符合走法”的提示）
+  h += '<div style="position:absolute;inset:0;z-index:0" onclick="clickBoard(event)"></div>';
+  document.getElementById('board-holder').innerHTML = h + '</div>';
+  flipIds = {};
+  renderBars(); renderSide();
+}
+function bar(name, side, isMe, time, extra) {
+  return '<span class="avatar' + (mode === 'ai' && !isMe ? ' ai' : '') + '">' + name[0] + '</span><span class="nm">' + name + '</span>' +
+    '<span class="side ' + side + '">' + (side === 'r' ? '执红' : '执黑') + '</span>' + (extra || '') +
+    '<span class="timer' + (turn === side && time <= 10 && !over ? ' low' : '') + '">' + (turn === side && !over ? '0:' + ('0' + time).slice(-2) : '—') + '</span>';
+}
+function renderBars() {
+  var oppExtra = mode === 'online' ? ' <span class="muted small">积分 1,230</span>' : ' <span class="tag">电脑</span>';
+  if (oppOffline) oppExtra += ' <span class="tag red">掉线中</span>';
+  var bo = document.getElementById('bar-opp'), bm = document.getElementById('bar-me');
+  bo.innerHTML = bar(oppName, opp, false, oppTime, oppExtra); bo.className = 'player-bar' + (turn === opp && !over ? ' turn' : '');
+  bm.innerHTML = bar('小明（我）', myside, true, myTime, mode === 'online' ? ' <span class="muted small">积分 ' + P.fmt(scoreBefore) + '</span>' : ''); bm.className = 'player-bar' + (turn === myside && !over ? ' turn' : '');
+  bo.style.display = bm.style.display = '';
+}
+function mini(x) { return '<span class="mini ' + x.s + (x.d ? ' wasdark' : '') + '" title="' + (x.d ? '未翻开即被吃，亮出为 ' : '') + CN[x.t] + '">' + NAMES[x.s][x.t] + '</span>'; }
+function renderSide() {
+  document.getElementById('cap-mine').innerHTML = capMine.map(mini).join('') || '<span class="muted small">无</span>';
+  document.getElementById('cap-opp').innerHTML = capOpp.map(mini).join('') || '<span class="muted small">无</span>';
+  document.getElementById('log').innerHTML = logs.slice().reverse().map(function (l) { return '<div>' + l + '</div>'; }).join('') || '<span class="muted">还没有走棋</span>';
+}
+function hint(t) { document.getElementById('hint').innerHTML = t; }
+function sideCn(s) { return s === 'r' ? '红' : '黑'; }
+/* ===== 走棋流程 ===== */
+function clickBoard(e) {
+  var rect = document.getElementById('board').getBoundingClientRect();
+  var c = Math.round((e.clientX - rect.left - 30) / 62), r = Math.round((e.clientY - rect.top - 30) / 61);
+  if (myside === 'b') { c = 8 - c; r = 9 - r; }
+  if (inB(r, c)) clickSq(r, c);
+}
+function clickSq(r, c) {
+  if (over) return;
+  if (turn !== myside) { P.toast('还没轮到你，等待' + oppName + '走棋'); return; }
+  var p = board[r][c];
+  if (p && p.s === myside) {
+    selected = [r, c]; targets = legal(r, c);
+    var mt = moveType(p);
+    if (p.h) hint('这枚<b>暗子</b>在<b>' + CN[mt] + '位</b>，第一步按<b>' + CN[mt] + '</b>的走法走；走完立即翻开，双方都能看到它的身份。' + (targets.length ? '' : '<br><span class="neg">现在这枚暗子没有可走的位置。</span>'));
+    else hint('<b>' + NAMES[p.s][p.t] + '</b>（已翻开）按' + CN[p.t] + '的正常走法走。' + ((p.t === 'A' || p.t === 'B') ? '翻开后的士、象可以离开九宫、过河。' : '') + (targets.length ? '' : '<br><span class="neg">现在没有可走的位置。</span>'));
+    render(); return;
+  }
+  if (!selected) { hint('请先点选一枚己方棋子。'); return; }
+  var ok = targets.some(function (m) { return m[0] === r && m[1] === c; });
+  if (!ok) {
+    var sp = board[selected[0]][selected[1]];
+    var pse = pseudo(board, selected[0], selected[1]).some(function (m) { return m[0] === r && m[1] === c; });
+    if (pse) P.toast('不能这样走：走完后己方会被将军或将帅照面。', true);
+    else P.toast(sp.h ? '暗子在' + CN[sp.o] + '位，第一步只能按' + CN[sp.o] + '走。' : '不符合' + CN[sp.t] + '的走法。', true);
+    return;
+  }
+  doMove(selected, [r, c]);
+}
+function doMove(from, to) {
+  var p = board[from[0]][from[1]], cap = board[to[0]][to[1]], who = sideCn(p.s);
+  var desc = who + ' ' + (p.h ? '暗子(' + CN[p.o] + '位)' : NAMES[p.s][p.t]);
+  board[to[0]][to[1]] = p; board[from[0]][from[1]] = null;
+  if (cap) {
+    var rec = { s: cap.s, t: cap.t, d: cap.h };
+    (cap.s === myside ? capMine : capOpp).push(rec);
+    desc += ' 吃 ' + (cap.h ? '暗子（亮出：' + NAMES[cap.s][cap.t] + '）' : NAMES[cap.s][cap.t]);
+    if (cap.h) P.toast('被吃的暗子亮出身份：' + NAMES[cap.s][cap.t] + '（' + CN[cap.t] + '）');
+  }
+  if (p.h) {
+    p.h = false; flipIds[to[0] + ',' + to[1]] = true;
+    desc += ' → 翻开为 ' + NAMES[p.s][p.t];
+    if (!cap) P.toast(who + '方翻开：' + NAMES[p.s][p.t] + '（' + CN[p.t] + '）');
+  }
+  logs.push(desc);
+  lastMove = { from: from, to: to }; selected = null; targets = [];
+  turn = p.s === 'r' ? 'b' : 'r';
+  myTime = 60; oppTime = 60;
+  var replies = allLegal(turn);
+  if (!replies.length) { render(); endGame(turn === myside ? 'mate-lose' : 'mate-win'); return; }
+  if (inCheck(board, turn)) logs[logs.length - 1] += '，将军！';
+  render();
+  if (turn === myside) hint(inCheck(board, myside) ? '<span class="neg"><b>你被将军了！</b></span>必须应将：移动将帅、垫子或吃掉将军的棋子。' : '轮到你走棋。点选一枚己方棋子。');
+  else { hint((mode === 'ai' ? '电脑思考中…' : '等待' + oppName + '走棋…')); scheduleOpp(); }
+}
+var oppTimer;
+function scheduleOpp() {
+  clearTimeout(oppTimer);
+  if (oppOffline || over) return;
+  oppTimer = setTimeout(function () {
+    if (oppOffline || over) return;
+    var ms = allLegal(opp);
+    if (!ms.length) return;
+    var caps = ms.filter(function (m) { return board[m.to[0]][m.to[1]]; });
+    var pick = (caps.length && Math.random() < .7 ? caps : ms);
+    var m = pick[Math.floor(Math.random() * pick.length)];
+    doMove(m.from, m.to);
+  }, mode === 'ai' ? 900 : 1600);
+}
+setInterval(function () {
+  if (over || st === 'waiting') return;
+  if (turn === myside) { myTime--; if (myTime <= 0) { endGame('timeout'); return; } }
+  else { oppTime--; if (oppTime <= 0) { endGame('opp-timeout'); return; } }
+  if (oppOffline) {
+    offlineLeft--; var el = document.getElementById('olc'); if (el) el.textContent = offlineLeft;
+    if (offlineLeft <= 0) { endGame('opp-disconnect'); return; }
+  }
+  renderBars();
+}, 1000);
+/* ===== 结束与积分 ===== */
+var REASONS = {
+  'mate-win': ['你赢了', oppName + '被将死（或无子可走）。', 'win'],
+  'mate-lose': ['你输了', '你被将死（或无子可走）。', 'lose'],
+  'resign': ['你输了', '你认输了。', 'lose'],
+  'opp-resign': ['你赢了', oppName + '认输了。', 'win'],
+  'timeout': ['你输了', '你在 60 秒内没有走棋，超时判负。', 'lose'],
+  'opp-timeout': ['你赢了', oppName + '在 60 秒内没有走棋，超时判负。', 'win'],
+  'disconnect': ['你输了', '你掉线后 60 秒内没有回到对局，按超时判负。', 'lose'],
+  'opp-disconnect': ['你赢了', oppName + '掉线后 60 秒内没有回来，按超时判负。', 'win'],
+  'draw': ['和棋', '双方都没有能将死对方的子力，判和。', 'draw']
+};
+function endGame(kind) {
+  if (over) return;
+  over = true; clearTimeout(oppTimer); selected = null; targets = [];
+  var R = REASONS[kind], res = R[2];
+  document.getElementById('res-title').innerHTML = '<span class="' + (res === 'win' ? 'pos' : res === 'lose' ? 'neg' : '') + '">' + R[0] + '</span>';
+  document.getElementById('res-reason').textContent = R[1];
+  var sc = document.getElementById('res-score'), after = scoreBefore;
+  if (mode === 'ai') sc.innerHTML = '和电脑的对局不计积分<br><span class="muted small">象棋积分仍为 ' + P.fmt(scoreBefore) + '</span>';
+  else {
+    if (res === 'win') after = scoreBefore + 10;
+    if (res === 'lose') after = Math.max(0, scoreBefore - 10);
+    var d = after - scoreBefore;
+    sc.innerHTML = '象棋积分 ' + P.fmt(scoreBefore) + ' → <b>' + P.fmt(after) + '</b> ' +
+      (d > 0 ? '<span class="pos">(+' + d + ')</span>' : d < 0 ? '<span class="neg">(' + d + ')</span>' : '<span class="muted">(不变)</span>') +
+      (res === 'lose' && scoreBefore < 10 ? '<div class="small muted">积分最低为 0，不会减成负数</div>' : '');
+    var tb = document.getElementById('tb-score'); if (tb) tb.textContent = P.fmt(after);
+  }
+  var a = document.getElementById('res-actions'), ex = document.getElementById('res-extra');
+  if (mode === 'ai') {
+    ex.innerHTML = '';
+    a.innerHTML = '<button class="btn" onclick="location.href=\'lobby.html\'">返回大厅</button><button class="btn primary" onclick="location.href=\'xiangqi.html?mode=ai\'">再来一局</button>';
+  } else {
+    ex.innerHTML = '<div class="tbd-box ok small">对局结束后（已定 R12，第 2 轮）：双方留在房间，两人都点“再来一局”就开始新一局，红黑互换；任一方离开，房间关闭。</div>';
+    a.innerHTML = '<button class="btn" onclick="location.href=\'lobby.html\'">离开房间</button><button class="btn primary" onclick="this.disabled=true;this.textContent=\'等待' + oppName + '同意…\'">再来一局</button>';
+  }
+  document.getElementById('actions').innerHTML = '<div class="small muted">对局已结束：' + R[0] + '</div>';
+  hint('对局已结束：' + R[0] + '。' + R[1]);
+  logs.push('对局结束：' + R[1]);
+  render();
+  setTimeout(function () { P.show('dlg-result'); }, 400);
+}
+function askResign() {
+  document.getElementById('resign-text').textContent = mode === 'ai' ? '认输后对局立即结束，判你负。和电脑的对局不计积分。' : '认输后对局立即结束，判你负，象棋积分 -10（最低为 0）。';
+  P.show('dlg-resign');
+}
+
+/* ===== 初始化各状态 ===== */
+document.getElementById('room-title').textContent = mode === 'ai' ? '和电脑对战 · 盲棋' : (st === 'joined' ? '老王的房间 · 联机对局' : '小明的房间 · 联机对局');
+document.getElementById('room-sub').innerHTML = mode === 'ai'
+  ? '你执红先走 <span class="tbd ok">已定 R3</span> · 每步 60 秒 · 不计积分'
+  : '房主执红先走 <span class="tbd ok">已定 R2</span> · 每步 60 秒 · 胜 +10 / 负 -10 / 和棋不变';
+P.topbar({ loggedIn: true, score: scoreBefore });
+function startNormal() {
+  st = st === 'waiting' ? 'normal' : st;
+  newGame(); turn = 'r';
+  logs = ['对局开始：将帅明摆，其余棋子已随机打乱盖上。'];
+  render();
+  if (turn === myside) hint('轮到你走棋。点选一枚己方棋子。暗子按所在位置的棋子类型走第一步。');
+  else { hint('对方执红先走，等待' + oppName + '走棋…'); scheduleOpp(); }
+}
+function showWaiting() {
+  document.getElementById('bar-opp').style.display = 'none'; document.getElementById('bar-me').style.display = 'none';
+  document.getElementById('board-holder').innerHTML = '<div class="waiting"><div class="spinner"></div><h2 style="margin:0">等待对手加入…</h2>' +
+    '<div class="muted">房间已出现在大厅的房间列表中，其他玩家加入后自动开局。</div>' +
+    '<div class="muted small">你是房主，执红先走 <span class="tbd ok">已定 R2</span></div>' +
+    '<button class="btn" onclick="location.href=\'lobby.html\'">离开房间</button>' +
+    '<div class="small muted">离开后房间关闭 <span class="tbd ok">已定 R6</span></div></div>';
+  document.getElementById('actions').innerHTML = '<div class="small muted">对局开始后可以认输。</div>';
+  hint('等待对手加入。');
+}
+if (st === 'waiting') showWaiting();
+else if (st === 'mid' || st === 'check') {
+  presetMid(st === 'check'); turn = 'r'; render();
+  hint(st === 'check' ? '<span class="neg"><b>你被将军了！</b></span>必须应将：移动将帅、垫子或吃掉将军的棋子。不能应将的走法会被拒绝。'
+    : '中局示例：红方翻开的<b>相</b>已经过河到黑方，黑方翻开的<b>象</b>也在红方一侧，红方翻开的<b>仕</b>已离开九宫。点它们试试，可以继续按正常步法走。');
+}
+else if (st === 'oppdc') {
+  presetMid(false); turn = myside; render();
+  doMove([5,6],[4,6]); oppOffline = true; offlineLeft = 52;
+  document.getElementById('top-banner').innerHTML = '<div class="banner alert warn">⚠ ' + oppName + ' 掉线了。60 秒内回来可以继续，否则判负。剩余 <b id="olc">52</b> 秒' +
+    ' <button class="btn" style="margin-left:8px;padding:2px 10px" onclick="oppBack()">原型：模拟对方重连</button></div>';
+}
+else if (st === 'reconnected') {
+  presetMid(false); turn = myside; myTime = 37; render();
+  document.getElementById('top-banner').innerHTML = '<div class="banner alert success">已重新连接，回到原对局。掉线期间' + oppName + '走了一步：黑 象 过河至红方（虚线框）。轮到你，本步剩余 37 秒。</div>';
+  lastMove = { from: [4,4], to: [6,2] }; render();
+}
+else startNormal();
+function oppBack() {
+  oppOffline = false; document.getElementById('top-banner').innerHTML = '<div class="banner alert success">' + oppName + ' 已重新连接，对局继续。</div>';
+  renderBars(); scheduleOpp();
+}
+var end = P.qs('end'); if (end) setTimeout(function () { endGame(end); }, 300);
+
+var q = mode === 'ai' ? 'mode=ai&' : '';
+P.panel([
+  { sec: '房间与开局' },
+  { key: 'waiting', label: '创建房间后等待对手', href: 'xiangqi.html?state=waiting' },
+  { key: 'normal', label: '联机新开局（我是房主执红）', href: 'xiangqi.html' },
+  { key: 'joined', label: '加入老王的房间（我执黑）', href: 'xiangqi.html?state=joined' },
+  { key: 'ai', label: '和电脑对战新开局', href: 'xiangqi.html?mode=ai' },
+  { sec: '对局中' },
+  { key: 'mid', label: '中局：士象已过河', href: 'xiangqi.html?' + q + 'state=mid' },
+  { key: 'check', label: '我方被将军', href: 'xiangqi.html?' + q + 'state=check' },
+  { key: 'oppdc', label: '对手掉线（倒计时）', href: 'xiangqi.html?state=oppdc' },
+  { key: 'reconnected', label: '我掉线后重连回来', href: 'xiangqi.html?state=reconnected' },
+  { sec: '结果（联机计分）' },
+  { label: '胜：将死对方 +10', href: 'xiangqi.html?state=mid&end=mate-win' },
+  { label: '负：被将死 -10', href: 'xiangqi.html?state=mid&end=mate-lose' },
+  { label: '负：积分只剩 6 → 0', href: 'xiangqi.html?state=mid&score=6&end=resign' },
+  { label: '和棋：积分不变', href: 'xiangqi.html?state=mid&end=draw' },
+  { label: '超时判负', href: 'xiangqi.html?state=mid&end=timeout' },
+  { label: '对手认输', href: 'xiangqi.html?state=mid&end=opp-resign' },
+  { sec: '结果（人机不计分）' },
+  { label: '人机：胜', href: 'xiangqi.html?mode=ai&state=mid&end=mate-win' },
+  { label: '人机：认输', href: 'xiangqi.html?mode=ai&state=mid&end=resign' }
+], mode === 'ai' && st === 'normal' ? 'ai' : st);
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+# AC16 超时（象棋）— 操作步骤与接口记录（重跑）
+# 环境: AIDH_SERVICE_WEB_URL (https://cand-a9960465e059.eastus2.cloudapp.azure.com)
+# 执行时间(UTC): 2026-12-01T09:22:25.048Z
+# 说明: 由仓库外的临时脚本经公开接口与可测性约定的造数入口执行；口令、Cookie 与造数令牌已省略。
+
+> [A(红)] POST /api/auth/register {"username":"t_mrwdh5whpz","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":284,"username":"t_mrwdh5whpz","xiangqiScore":1000,"chipBalance":1000}}
+> [A(红)] POST /api/auth/login {"username":"t_mrwdh5whpz","password":"***"}
+< 200 {"user":{"id":284,"username":"t_mrwdh5whpz","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE A(红) = t_mrwdh5whpz
+> [B(黑)] POST /api/auth/register {"username":"t_rlyxhcj00a","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":285,"username":"t_rlyxhcj00a","xiangqiScore":1000,"chipBalance":1000}}
+> [B(黑)] POST /api/auth/login {"username":"t_rlyxhcj00a","password":"***"}
+< 200 {"user":{"id":285,"username":"t_rlyxhcj00a","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE B(黑) = t_rlyxhcj00a
+
+== 1 A 建象棋房，B 加入开局
+> [A(红)] POST /api/rooms {"game":"xiangqi"}
+< 201 {"room":{"roomId":"allhhg61j4","game":"xiangqi","mode":"online","name":"t_mrwdh5whpz的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/xiangqi/allhhg61j4"}}
+> [B(黑)] POST /api/rooms/allhhg61j4/join {}
+< 200 {"room":{"roomId":"allhhg61j4","game":"xiangqi","mode":"online","name":"t_mrwdh5whpz的房间","status":"playing","activeGame":true,"reconnectDeadline":null,"url":"/xiangqi/allhhg61j4"}}
+> [A(红)] GET /api/rooms/allhhg61j4/state
+< 200 {"game":"xiangqi","roomId":"allhhg61j4","name":"t_mrwdh5whpz的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:22:25.346Z","you":{"side":"red"},"players":{"red":{"username":"t_mrwdh5whpz","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"username" …(共 3497 字符，已截断)
+   NOTE 红方本步剩余 60 秒
+CHECK [PASS] 开局轮到红方，本步时限约 60 秒
+
+== 2 红走一步后，黑方本步重新计时
+> [A(红)] POST /api/rooms/allhhg61j4/xiangqi/moves {"from":"a0","to":"a1","moveNumber":0}
+< 200 {"game":"xiangqi","roomId":"allhhg61j4","name":"t_mrwdh5whpz的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:22:25.352Z","you":{"side":"red"},"players":{"red":{"username":"t_mrwdh5wh …(共 3381 字符，已截断)
+> [B(黑)] GET /api/rooms/allhhg61j4/state
+< 200 {"game":"xiangqi","roomId":"allhhg61j4","name":"t_mrwdh5whpz的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:22:25.355Z","you":{"side":"black"},"players":{"red":{"username":"t_mrwdh5whpz","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"usernam …(共 3712 字符，已截断)
+   NOTE 黑方本步剩余 60 秒
+CHECK [PASS] 红走后轮到黑方，剩余重置为约 60 秒
+
+== 3 造数入口 1 快进 57 秒：时限前一侧，仍在进行
+> [A(红)] POST /api/test/rooms/allhhg61j4/fast-forward {"seconds":57}  (造数入口，带令牌头)
+< 200 {"deadlines":{"turn":"2026-12-01T09:22:28.351Z","reconnect":{},"nextHand":null}}
+> [B(黑)] GET /api/rooms/allhhg61j4/state
+< 200 {"game":"xiangqi","roomId":"allhhg61j4","name":"t_mrwdh5whpz的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:22:25.363Z","you":{"side":"black"},"players":{"red":{"username":"t_mrwdh5whpz","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"usernam …(共 3712 字符，已截断)
+   NOTE 黑方本步剩余 3 秒
+CHECK [PASS] 快进 57 秒后仍 playing、黑方剩约 3 秒
+
+== 4 再快进 5 秒：超过时限，黑方超时判负
+> [A(红)] POST /api/test/rooms/allhhg61j4/fast-forward {"seconds":5}  (造数入口，带令牌头)
+< 200 {"deadlines":{"turn":"2026-12-01T09:22:23.351Z","reconnect":{},"nextHand":null}}
+> [B(黑)] GET /api/rooms/allhhg61j4/state
+< 200 {"game":"xiangqi","roomId":"allhhg61j4","name":"t_mrwdh5whpz的房间","mode":"online","status":"ended","serverNow":"2026-12-01T09:22:25.413Z","you":{"side":"black"},"players":{"red":{"username":"t_mrwdh5whpz","isBot":false,"xiangqiScore":1010,"connected":true,"reconnectDeadline":null},"black":{"username":"t_rlyxhcj00a","isBot":false,"xiangqiScore":990,"connected":true,"reconnectDeadline":null}},"gameNo":1,"board":[{"square":"b0","side":"red","hidden":true,"positionType":"horse","type":null},{"square":"c0","side":"red","hidden":true,"positionType":"elephant","type":null},{"square":"d0","side":"red","hidden":true,"positionType":"advisor","type":null},{"square":"e0","side":"red","hidden":false,"positionType":null,"type":"king"},{"square":"f0","side":"red","hidden":true,"positionType":"advisor","type":null},{"square":"g0","side":"red","hidden":true,"positionType":"elephant","type":null},{"square" …(共 3508 字符，已截断)
+CHECK [PASS] result = {winner:red, reason:timeout, scored:true}
+CHECK [PASS] 结果中黑 1000→990，红 1000→1010
+> [A(红)] GET /api/me
+< 200 {"user":{"id":284,"username":"t_mrwdh5whpz","xiangqiScore":1010,"chipBalance":1000},"currentRoom":{"roomId":"allhhg61j4","game":"xiangqi","mode":"online","name":"t_mrwdh5whpz的房间","status":"ended","activeGame":false,"reconnectDeadline":null,"url":"/xiangqi/allhhg61j4"}}
+> [B(黑)] GET /api/me
+< 200 {"user":{"id":285,"username":"t_rlyxhcj00a","xiangqiScore":990,"chipBalance":1000},"currentRoom":{"roomId":"allhhg61j4","game":"xiangqi","mode":"online","name":"t_mrwdh5whpz的房间","status":"ended","activeGame":false,"reconnectDeadline":null,"url":"/xiangqi/allhhg61j4"}}
+CHECK [PASS] /api/me：A 1010，B 990
+> [B(黑)] POST /api/rooms/allhhg61j4/xiangqi/moves {"from":"a6","to":"a5","moveNumber":1}
+< 409 {"error":{"code":"GAME_NOT_ACTIVE","message":"对局不在进行中"}}
+CHECK [PASS] 超时结束后再走棋 409 GAME_NOT_ACTIVE
+
+== 清理：经造数入口 7 删除本次创建的测试账号
+> [A(红)] DELETE /api/test/users/t_mrwdh5whpz  (造数入口，带令牌头)
+< 204 
+> [B(黑)] DELETE /api/test/users/t_rlyxhcj00a  (造数入口，带令牌头)
+< 204 
+
+# 合计: CHECK PASS 7, FAIL 0

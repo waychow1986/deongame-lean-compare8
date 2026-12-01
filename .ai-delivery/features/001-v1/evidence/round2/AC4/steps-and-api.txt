@@ -1,0 +1,35 @@
+# AC4/steps-and-api.txt  candidate=25e73b746d5bbe706f3a14d3507c560703e0509d  base=https://cand-a9960465e059.eastus2.cloudapp.azure.com  started=2026-12-01T09:45:45.200Z
+# 口令、Cookie 与造数令牌均已省略
+t_cbsac1q1kg POST /api/auth/register {"username":"t_cbsac1q1kg","password":"***","confirmPassword":"***"} -> 201 {"user":{"id":405,"username":"t_cbsac1q1kg","xiangqiScore":1000,"chipBalance":1000}}
+t_jvm5t09qn1 POST /api/auth/register {"username":"t_jvm5t09qn1","password":"***","confirmPassword":"***"} -> 201 {"user":{"id":406,"username":"t_jvm5t09qn1","xiangqiScore":1000,"chipBalance":1000}}
+t_zctpmhcdo9 POST /api/auth/register {"username":"t_zctpmhcdo9","password":"***","confirmPassword":"***"} -> 201 {"user":{"id":407,"username":"t_zctpmhcdo9","xiangqiScore":1000,"chipBalance":1000}}
+SCREENSHOT 01-A-create-confirm.png (t_cbsac1q1kg)
+SCREENSHOT 02-A-waiting.png (t_cbsac1q1kg)
+CHECK [PASS] A 建房后 B 的大厅列表出现该房间（未刷新）
+SCREENSHOT 03-B-lobby-sees-room.png (t_jvm5t09qn1)
+A status=playing side=red; B status=playing side=black
+CHECK [PASS] B 加入后自动开局，A 执红、B 执黑
+CHECK [PASS] 双方 board 完全一致（32 子）
+SCREENSHOT 04-A-game-start.png (t_cbsac1q1kg)
+SCREENSHOT 05-B-game-start.png (t_jvm5t09qn1)
+A hint after select a3: 这枚暗子在兵位，第一步按兵的走法走；走完立即翻开，双方都能看到它的身份。
+targets: ["a4"]
+CHECK [PASS] 点 a3 暗子只标出 a4（按兵走）
+SCREENSHOT 06-A-select-a3.png (t_cbsac1q1kg)
+B sees a4 = a4 红方兵 after 54 ms
+CHECK [PASS] A 走 a3→a4 后 B 界面立即显示该子到 a4 且已翻开
+SCREENSHOT 07-B-sees-move.png (t_jvm5t09qn1)
+B lastMove {"n":1,"side":"red","from":"a3","to":"a4","movedAs":"pawn","revealed":"pawn","captured":null,"check":false} turn=black
+CHECK [PASS] B 接口：轮到黑、moveNumber=1、lastMove 带翻开身份
+t_cbsac1q1kg POST /api/rooms/1d45ek7kud/xiangqi/moves {"from":"b0","to":"c2","moveNumber":1} -> 409 {"error":{"code":"NOT_YOUR_TURN","message":"还没轮到你"}}
+CHECK [PASS] A 在 B 回合走棋 409 NOT_YOUR_TURN
+t_jvm5t09qn1 POST /api/rooms/1d45ek7kud/xiangqi/moves {"from":"b0","to":"c2","moveNumber":1} -> 422 {"error":{"code":"ILLEGAL_MOVE","message":"只能走自己的棋子","details":{"reason":"NOT_OWN_PIECE"}}}
+CHECK [PASS] B 走红子被拒 422 NOT_OWN_PIECE
+t_zctpmhcdo9 POST /api/rooms/1d45ek7kud/join  -> 409 {"error":{"code":"ROOM_FULL","message":"房间已满，无法加入","details":{"reason":"full"}}}
+CHECK [PASS] 第三人加入 409 ROOM_FULL“房间已满，无法加入”
+E url after direct open: https://cand-a9960465e059.eastus2.cloudapp.azure.com/lobby
+CHECK [PASS] 第三人直接打开房间地址被带回大厅
+SCREENSHOT 08-third-player-direct-url.png (t_zctpmhcdo9)
+t_zctpmhcdo9 GET /api/rooms/1d45ek7kud/state  -> 403 {"error":{"code":"NOT_IN_ROOM","message":"你不在这个房间里"}}
+CHECK [PASS] 第三人读房间状态 403 NOT_IN_ROOM
+# TOTAL PASS 11 FAIL 0  ended=2026-12-01T09:45:52.768Z

@@ -1,0 +1,116 @@
+# AC7 暗子走法 — 操作步骤与接口记录（重跑）
+# 环境: AIDH_SERVICE_WEB_URL (https://cand-a9960465e059.eastus2.cloudapp.azure.com)
+# 执行时间(UTC): 2026-12-01T09:23:07.099Z
+# 说明: 由仓库外的临时脚本经公开接口与可测性约定的造数入口执行；口令、Cookie 与造数令牌已省略。
+
+> [A] POST /api/auth/register {"username":"t_jrsaly542a","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":299,"username":"t_jrsaly542a","xiangqiScore":1000,"chipBalance":1000}}
+> [A] POST /api/auth/login {"username":"t_jrsaly542a","password":"***"}
+< 200 {"user":{"id":299,"username":"t_jrsaly542a","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE A = t_jrsaly542a
+> [B] POST /api/auth/register {"username":"t_21co8isigj","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":300,"username":"t_21co8isigj","xiangqiScore":1000,"chipBalance":1000}}
+> [B] POST /api/auth/login {"username":"t_21co8isigj","password":"***"}
+< 200 {"user":{"id":300,"username":"t_21co8isigj","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE B = t_21co8isigj
+
+== A 建象棋房，B 加入（自动开局）
+> [A] POST /api/rooms {"game":"xiangqi"}
+< 201 {"room":{"roomId":"0sa0moqe6a","game":"xiangqi","mode":"online","name":"t_jrsaly542a的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/xiangqi/0sa0moqe6a"}}
+> [B] POST /api/rooms/0sa0moqe6a/join {}
+< 200 {"room":{"roomId":"0sa0moqe6a","game":"xiangqi","mode":"online","name":"t_jrsaly542a的房间","status":"playing","activeGame":true,"reconnectDeadline":null,"url":"/xiangqi/0sa0moqe6a"}}
+
+== 1 开局 legalMoves 与位置类型一致
+> [A] GET /api/rooms/0sa0moqe6a/state
+< 200 {"game":"xiangqi","roomId":"0sa0moqe6a","name":"t_jrsaly542a的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:23:07.384Z","you":{"side":"red"},"players":{"red":{"username":"t_jrsaly542a","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"username" …(共 3497 字符，已截断)
+   NOTE 红方 legalMoves: {"a0":["a1","a2"],"b0":["c2","a2"],"c0":["e2","a2"],"d0":["e1"],"e0":["e1"],"f0":["e1"],"g0":["i2","e2"],"h0":["i2","g2"],"i0":["i1","i2"],"b2":["c2","d2","e2","f2","g2","a2","b3","b4","b5","b6","b9","b1"],"h2":["i2","g2","f2","e2","d2","c2","h3","h4","h5","h6","h9","h1"],"a3":["a4"],"c3":["c4"],"e3":["e4"],"g3":["g4"],"i3":["i4"]}
+CHECK [PASS] legalMoves: a3→a4、b0→a2/c2、d0→e1、c0→a2/e2
+CHECK [PASS] 炮位 b2 可隔子吃 b9，不能直接吃 b7、不能斜走
+> [A] GET /api/test/rooms/0sa0moqe6a/xiangqi/hidden  (造数入口，带令牌头)
+< 200 {"gameNo":1,"pieces":[{"square":"a0","side":"red","type":"pawn"},{"square":"b0","side":"red","type":"cannon"},{"square":"c0","side":"red","type":"elephant"},{"square":"d0","side":"red","type":"pawn"}, …(共 1383 字符，已截断)
+
+== 2 逐类提交非法的第一步 → 422 HIDDEN_PATTERN / OWN_PIECE_AT_TARGET
+> [A] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"b0","to":"b1","moveNumber":0}
+< 422 {"error":{"code":"ILLEGAL_MOVE","message":"暗子在马位，第一步只能按马走","details":{"reason":"HIDDEN_PATTERN"}}}
+CHECK [PASS] 马位直走 b0→b1 被拒 422 HIDDEN_PATTERN（“暗子在马位，第一步只能按马走”）
+> [A] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"b0","to":"d1","moveNumber":0}
+< 422 {"error":{"code":"ILLEGAL_MOVE","message":"暗子在马位，第一步只能按马走","details":{"reason":"HIDDEN_PATTERN"}}}
+CHECK [PASS] 马位蹩腿（c0 有子） b0→d1 被拒 422 HIDDEN_PATTERN（“暗子在马位，第一步只能按马走”）
+> [A] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"b2","to":"a1","moveNumber":0}
+< 422 {"error":{"code":"ILLEGAL_MOVE","message":"暗子在炮位，第一步只能按炮走","details":{"reason":"HIDDEN_PATTERN"}}}
+CHECK [PASS] 炮位斜走 b2→a1 被拒 422 HIDDEN_PATTERN（“暗子在炮位，第一步只能按炮走”）
+> [A] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"b2","to":"b7","moveNumber":0}
+< 422 {"error":{"code":"ILLEGAL_MOVE","message":"暗子在炮位，第一步只能按炮走","details":{"reason":"HIDDEN_PATTERN"}}}
+CHECK [PASS] 炮位不隔子吃 b2→b7 被拒 422 HIDDEN_PATTERN（“暗子在炮位，第一步只能按炮走”）
+> [A] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"a0","to":"b1","moveNumber":0}
+< 422 {"error":{"code":"ILLEGAL_MOVE","message":"暗子在车位，第一步只能按车走","details":{"reason":"HIDDEN_PATTERN"}}}
+CHECK [PASS] 车位斜走 a0→b1 被拒 422 HIDDEN_PATTERN（“暗子在车位，第一步只能按车走”）
+> [A] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"c0","to":"c1","moveNumber":0}
+< 422 {"error":{"code":"ILLEGAL_MOVE","message":"暗子在相位，第一步只能按相走","details":{"reason":"HIDDEN_PATTERN"}}}
+CHECK [PASS] 相位直走 c0→c1 被拒 422 HIDDEN_PATTERN（“暗子在相位，第一步只能按相走”）
+> [A] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"c0","to":"d1","moveNumber":0}
+< 422 {"error":{"code":"ILLEGAL_MOVE","message":"暗子在相位，第一步只能按相走","details":{"reason":"HIDDEN_PATTERN"}}}
+CHECK [PASS] 相位斜一格 c0→d1 被拒 422 HIDDEN_PATTERN（“暗子在相位，第一步只能按相走”）
+> [A] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"d0","to":"d1","moveNumber":0}
+< 422 {"error":{"code":"ILLEGAL_MOVE","message":"暗子在仕位，第一步只能按仕走","details":{"reason":"HIDDEN_PATTERN"}}}
+CHECK [PASS] 仕位直走 d0→d1 被拒 422 HIDDEN_PATTERN（“暗子在仕位，第一步只能按仕走”）
+> [A] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"f0","to":"g1","moveNumber":0}
+< 422 {"error":{"code":"ILLEGAL_MOVE","message":"暗子在仕位，第一步只能按仕走","details":{"reason":"HIDDEN_PATTERN"}}}
+CHECK [PASS] 仕位出九宫 f0→g1 被拒 422 HIDDEN_PATTERN（“暗子在仕位，第一步只能按仕走”）
+> [A] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"a3","to":"b3","moveNumber":0}
+< 422 {"error":{"code":"ILLEGAL_MOVE","message":"暗子在兵位，第一步只能按兵走","details":{"reason":"HIDDEN_PATTERN"}}}
+CHECK [PASS] 兵位横走 a3→b3 被拒 422 HIDDEN_PATTERN（“暗子在兵位，第一步只能按兵走”）
+> [A] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"a3","to":"a5","moveNumber":0}
+< 422 {"error":{"code":"ILLEGAL_MOVE","message":"暗子在兵位，第一步只能按兵走","details":{"reason":"HIDDEN_PATTERN"}}}
+CHECK [PASS] 兵位走两格 a3→a5 被拒 422 HIDDEN_PATTERN（“暗子在兵位，第一步只能按兵走”）
+> [A] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"a3","to":"a2","moveNumber":0}
+< 422 {"error":{"code":"ILLEGAL_MOVE","message":"暗子在兵位，第一步只能按兵走","details":{"reason":"HIDDEN_PATTERN"}}}
+CHECK [PASS] 兵位后退 a3→a2 被拒 422 HIDDEN_PATTERN（“暗子在兵位，第一步只能按兵走”）
+> [A] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"a3","to":"b4","moveNumber":0}
+< 422 {"error":{"code":"ILLEGAL_MOVE","message":"暗子在兵位，第一步只能按兵走","details":{"reason":"HIDDEN_PATTERN"}}}
+CHECK [PASS] 兵位斜走 a3→b4 被拒 422 HIDDEN_PATTERN（“暗子在兵位，第一步只能按兵走”）
+> [A] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"b0","to":"b2","moveNumber":0}
+< 422 {"error":{"code":"ILLEGAL_MOVE","message":"不能吃自己的棋子","details":{"reason":"OWN_PIECE_AT_TARGET"}}}
+CHECK [PASS] 走到己子 422 OWN_PIECE_AT_TARGET
+CHECK [PASS] 非法提交后 moveNumber 仍为 0，b0 暗子仍在原处
+
+== 3 合法的第一步：各位置类型，翻开身份与造数入口 3 一致
+> [A] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"b0","to":"c2","moveNumber":0}
+< 200 {"game":"xiangqi","roomId":"0sa0moqe6a","name":"t_jrsaly542a的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:23:07.451Z","you":{"side":"red"},"players":{"red":{"username":"t_jrsaly542a","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"username" …(共 3388 字符，已截断)
+CHECK [PASS] b0→c2 按horse走成功，movedAs=horse，翻开为 cannon（真实身份 cannon）
+> [B] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"a6","to":"a5","moveNumber":1}
+< 200 {"game":"xiangqi","roomId":"0sa0moqe6a","name":"t_jrsaly542a的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:23:07.461Z","you":{"sid …(共 3498 字符，已截断)
+> [A] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"b2","to":"b9","moveNumber":2}
+< 200 {"game":"xiangqi","roomId":"0sa0moqe6a","name":"t_jrsaly542a的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:23:07.470Z","you":{"side":"red"},"players":{"red":{"username":"t_jrsaly542a","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"username" …(共 3660 字符，已截断)
+CHECK [PASS] b2→b9 按cannon走成功，movedAs=cannon，翻开为 rook（真实身份 rook）
+CHECK [PASS] 炮位隔子吃 b9 暗子，被吃子亮出身份 pawn
+> [B] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"c6","to":"c5","moveNumber":3}
+< 200 {"game":"xiangqi","roomId":"0sa0moqe6a","name":"t_jrsaly542a的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:23:07.479Z","you":{"sid …(共 3737 字符，已截断)
+> [A] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"c0","to":"e2","moveNumber":4}
+< 200 {"game":"xiangqi","roomId":"0sa0moqe6a","name":"t_jrsaly542a的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:23:07.489Z","you":{"side":"red"},"players":{"red":{"username":"t_jrsaly542a","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"username" …(共 3857 字符，已截断)
+CHECK [PASS] c0→e2 按elephant走成功，movedAs=elephant，翻开为 elephant（真实身份 elephant）
+> [B] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"e6","to":"e5","moveNumber":5}
+< 200 {"game":"xiangqi","roomId":"0sa0moqe6a","name":"t_jrsaly542a的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:23:07.498Z","you":{"sid …(共 3962 字符，已截断)
+> [A] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"d0","to":"e1","moveNumber":6}
+< 200 {"game":"xiangqi","roomId":"0sa0moqe6a","name":"t_jrsaly542a的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:23:07.507Z","you":{"side":"red"},"players":{"red":{"username":"t_jrsaly542a","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"username" …(共 4072 字符，已截断)
+CHECK [PASS] d0→e1 按advisor走成功，movedAs=advisor，翻开为 pawn（真实身份 pawn）
+> [B] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"g6","to":"g5","moveNumber":7}
+< 200 {"game":"xiangqi","roomId":"0sa0moqe6a","name":"t_jrsaly542a的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:23:07.517Z","you":{"sid …(共 4191 字符，已截断)
+> [A] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"a0","to":"a2","moveNumber":8}
+< 200 {"game":"xiangqi","roomId":"0sa0moqe6a","name":"t_jrsaly542a的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:23:07.525Z","you":{"side":"red"},"players":{"red":{"username":"t_jrsaly542a","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"username" …(共 4295 字符，已截断)
+CHECK [PASS] a0→a2 按rook走成功，movedAs=rook，翻开为 pawn（真实身份 pawn）
+> [B] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"i6","to":"i5","moveNumber":9}
+< 200 {"game":"xiangqi","roomId":"0sa0moqe6a","name":"t_jrsaly542a的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:23:07.535Z","you":{"sid …(共 4423 字符，已截断)
+> [A] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"g3","to":"g4","moveNumber":10}
+< 200 {"game":"xiangqi","roomId":"0sa0moqe6a","name":"t_jrsaly542a的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:23:07.543Z","you":{"side":"red"},"players":{"red":{"username":"t_jrsaly542a","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"username" …(共 4530 字符，已截断)
+CHECK [PASS] g3→g4 按pawn走成功，movedAs=pawn，翻开为 horse（真实身份 horse）
+> [B] POST /api/rooms/0sa0moqe6a/xiangqi/moves {"from":"a5","to":"b5","moveNumber":11}
+< 200 {"game":"xiangqi","roomId":"0sa0moqe6a","name":"t_jrsaly542a的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:23:07.552Z","you":{"sid …(共 4638 字符，已截断)
+
+== 清理：经造数入口 7 删除本次创建的测试账号
+> [A] DELETE /api/test/users/t_jrsaly542a  (造数入口，带令牌头)
+< 204 
+> [B] DELETE /api/test/users/t_21co8isigj  (造数入口，带令牌头)
+< 204 
+
+# 合计: CHECK PASS 24, FAIL 0

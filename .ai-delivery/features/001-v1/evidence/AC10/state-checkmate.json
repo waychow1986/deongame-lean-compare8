@@ -1,0 +1,117 @@
+{
+  "game": "xiangqi",
+  "roomId": "kqlfaebalr",
+  "name": "t_marbaivxbx的房间",
+  "mode": "online",
+  "status": "ended",
+  "serverNow": "2026-12-01T08:48:25.218Z",
+  "you": {
+    "side": "black"
+  },
+  "players": {
+    "red": {
+      "username": "t_marbaivxbx",
+      "isBot": false,
+      "xiangqiScore": 1010,
+      "connected": true,
+      "reconnectDeadline": null
+    },
+    "black": {
+      "username": "t_mbif5jn0l3",
+      "isBot": false,
+      "xiangqiScore": 990,
+      "connected": true,
+      "reconnectDeadline": null
+    }
+  },
+  "gameNo": 1,
+  "board": [
+    {
+      "square": "d0",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "king"
+    },
+    {
+      "square": "a6",
+      "side": "black",
+      "hidden": true,
+      "positionType": "pawn",
+      "type": null
+    },
+    {
+      "square": "a8",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "rook"
+    },
+    {
+      "square": "b9",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "rook"
+    },
+    {
+      "square": "e9",
+      "side": "black",
+      "hidden": false,
+      "positionType": null,
+      "type": "king"
+    }
+  ],
+  "turn": "black",
+  "moveNumber": 1,
+  "turnDeadline": null,
+  "inCheck": null,
+  "legalMoves": null,
+  "lastMove": {
+    "n": 1,
+    "side": "red",
+    "from": "b0",
+    "to": "b9",
+    "movedAs": "rook",
+    "revealed": null,
+    "captured": null,
+    "check": true
+  },
+  "moves": [
+    {
+      "n": 1,
+      "side": "red",
+      "from": "b0",
+      "to": "b9",
+      "movedAs": "rook",
+      "revealed": null,
+      "captured": null,
+      "check": true
+    }
+  ],
+  "captured": {
+    "red": [],
+    "black": []
+  },
+  "result": {
+    "winner": "red",
+    "reason": "checkmate",
+    "scored": true,
+    "scores": {
+      "red": {
+        "before": 1000,
+        "after": 1010,
+        "delta": 10
+      },
+      "black": {
+        "before": 1000,
+        "after": 990,
+        "delta": -10
+      }
+    }
+  },
+  "rematch": {
+    "red": false,
+    "black": false
+  }
+}

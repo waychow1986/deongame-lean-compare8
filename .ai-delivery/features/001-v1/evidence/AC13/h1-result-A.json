@@ -1,0 +1,197 @@
+{
+  "game": "poker",
+  "roomId": "g169ngtwdj",
+  "name": "t_pakgpp7xiw的房间",
+  "status": "playing",
+  "serverNow": "2026-12-01T08:53:29.201Z",
+  "ownerUsername": "t_pakgpp7xiw",
+  "youAreOwner": true,
+  "blinds": {
+    "small": 10,
+    "big": 20
+  },
+  "handAllowance": 1000,
+  "actionSeconds": 30,
+  "you": {
+    "seat": 0,
+    "chipBalance": 1360,
+    "waitingForNextHand": false
+  },
+  "seats": [
+    {
+      "seat": 0,
+      "kind": "human",
+      "username": "t_pakgpp7xiw",
+      "isOwner": true,
+      "chipBalance": 1360,
+      "connected": true,
+      "reconnectDeadline": null,
+      "waitingForNextHand": false,
+      "inHand": true,
+      "folded": false,
+      "allIn": false,
+      "stack": 640,
+      "streetBet": 200,
+      "handBet": 360,
+      "lastAction": {
+        "action": "call",
+        "amount": 200,
+        "auto": null
+      },
+      "holeCards": [
+        "As",
+        "Ah"
+      ]
+    },
+    {
+      "seat": 1,
+      "kind": "human",
+      "username": "t_pbwa81adx2",
+      "isOwner": false,
+      "chipBalance": 640,
+      "connected": true,
+      "reconnectDeadline": null,
+      "waitingForNextHand": false,
+      "inHand": true,
+      "folded": false,
+      "allIn": false,
+      "stack": 640,
+      "streetBet": 200,
+      "handBet": 360,
+      "lastAction": {
+        "action": "raise",
+        "amount": 200,
+        "auto": null
+      },
+      "holeCards": [
+        "Ks",
+        "Kh"
+      ]
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "hand": {
+    "handNo": 1,
+    "dealerSeat": 0,
+    "smallBlindSeat": 0,
+    "bigBlindSeat": 1,
+    "street": "showdown",
+    "board": [
+      "2c",
+      "7d",
+      "9s",
+      "Jc",
+      "3h"
+    ],
+    "pot": 720,
+    "currentBet": 200,
+    "toActSeat": null,
+    "actionDeadline": null,
+    "yourOptions": null
+  },
+  "lastHandResult": {
+    "handNo": 1,
+    "pot": 720,
+    "showdown": true,
+    "winners": [
+      {
+        "seat": 0,
+        "username": "t_pakgpp7xiw",
+        "amount": 720,
+        "rank": "one-pair",
+        "bestCards": [
+          "As",
+          "Ah",
+          "7d",
+          "9s",
+          "Jc"
+        ]
+      }
+    ],
+    "revealed": [
+      {
+        "seat": 0,
+        "holeCards": [
+          "As",
+          "Ah"
+        ],
+        "rank": "one-pair"
+      },
+      {
+        "seat": 1,
+        "holeCards": [
+          "Ks",
+          "Kh"
+        ],
+        "rank": "one-pair"
+      }
+    ],
+    "you": {
+      "participated": true,
+      "delta": 360,
+      "balanceBefore": 1000,
+      "balanceAfter": 1360
+    }
+  },
+  "nextHandAt": "2026-12-01T08:53:33.901Z",
+  "log": [
+    {
+      "time": "2026-12-01T08:53:19.613Z",
+      "text": "t_pakgpp7xiw 创建了房间"
+    },
+    {
+      "time": "2026-12-01T08:53:22.697Z",
+      "text": "t_pbwa81adx2 加入了牌桌"
+    },
+    {
+      "time": "2026-12-01T08:53:24.698Z",
+      "text": "第 1 手开始，庄家 t_pakgpp7xiw"
+    },
+    {
+      "time": "2026-12-01T08:53:26.400Z",
+      "text": "t_pakgpp7xiw 加注到 60"
+    },
+    {
+      "time": "2026-12-01T08:53:27.226Z",
+      "text": "t_pbwa81adx2 跟注 40"
+    },
+    {
+      "time": "2026-12-01T08:53:27.396Z",
+      "text": "t_pbwa81adx2 过牌"
+    },
+    {
+      "time": "2026-12-01T08:53:27.403Z",
+      "text": "t_pakgpp7xiw 加注到 100"
+    },
+    {
+      "time": "2026-12-01T08:53:27.416Z",
+      "text": "t_pbwa81adx2 跟注 100"
+    },
+    {
+      "time": "2026-12-01T08:53:27.425Z",
+      "text": "t_pbwa81adx2 过牌"
+    },
+    {
+      "time": "2026-12-01T08:53:27.436Z",
+      "text": "t_pakgpp7xiw 过牌"
+    },
+    {
+      "time": "2026-12-01T08:53:28.164Z",
+      "text": "t_pbwa81adx2 加注到 200"
+    },
+    {
+      "time": "2026-12-01T08:53:28.897Z",
+      "text": "t_pakgpp7xiw 跟注 200"
+    },
+    {
+      "time": "2026-12-01T08:53:28.901Z",
+      "text": "t_pakgpp7xiw 赢得底池 720（一对）"
+    }
+  ]
+}

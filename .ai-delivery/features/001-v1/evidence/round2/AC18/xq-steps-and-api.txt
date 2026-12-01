@@ -1,0 +1,36 @@
+# AC18/xq-steps-and-api.txt  candidate=25e73b746d5bbe706f3a14d3507c560703e0509d  base=https://cand-a9960465e059.eastus2.cloudapp.azure.com  started=2026-12-01T09:51:26.447Z
+# 口令、Cookie 与造数令牌均已省略
+t_4perqg8pk5 POST /api/auth/register {"username":"t_4perqg8pk5","password":"***","confirmPassword":"***"} -> 201 {"user":{"id":440,"username":"t_4perqg8pk5","xiangqiScore":1000,"chipBalance":1000}}
+t_w94uokydzy POST /api/auth/register {"username":"t_w94uokydzy","password":"***","confirmPassword":"***"} -> 201 {"user":{"id":441,"username":"t_w94uokydzy","xiangqiScore":1000,"chipBalance":1000}}
+t_4perqg8pk5 POST /api/rooms {"game":"xiangqi"} -> 201 {"room":{"roomId":"rwggo0vxl9","game":"xiangqi","mode":"online","name":"t_4perqg8pk5的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/xiangqi/rwggo0vxl9"}}
+t_w94uokydzy POST /api/rooms/rwggo0vxl9/join  -> 200 {"room":{"roomId":"rwggo0vxl9","game":"xiangqi","mode":"online","name":"t_4perqg8pk5的房间","status":"playing","activeGame":true,"reconnectDeadline":null,"url":"/xiangqi/rwggo0vxl9"}}
+t_4perqg8pk5 POST /api/rooms/rwggo0vxl9/xiangqi/moves {"from":"a3","to":"a4","moveNumber":0} -> 200 {"game":"xiangqi","roomId":"rwggo0vxl9","name":"t_4perqg8pk5的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:51:28.662Z","you":{"side":"red"},"players":{"red":{"username":"t_4perqg8pk5","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"username":"t_w94uokydzy","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null}},"gameNo":1,"board":[{"square":"a0","side":"red","hidden":true,"positionType":"rook","type":null},{"square":"b0","side":"red","hidden":true,"positionType":"horse","type":null},{"square":"c0","side":"red","hi…
+players.red {"username":"t_4perqg8pk5","isBot":false,"xiangqiScore":1000,"connected":false,"reconnectDeadline":"2026-12-01T09:52:28.680Z"}
+CHECK [PASS] A 关闭页面后 B 接口看到 red connected=false、有回连截止
+B red bar: t t_4perqg8pk5 执红 积分 1,000 已掉线 —
+CHECK [PASS] B 页面红方信息条显示“已掉线”
+SCREENSHOT 01-xq-opponent-disconnected-countdown.png (t_w94uokydzy)
+t_w94uokydzy POST /api/rooms/rwggo0vxl9/xiangqi/moves {"from":"a6","to":"a5","moveNumber":1} -> 200 {"game":"xiangqi","roomId":"rwggo0vxl9","name":"t_4perqg8pk5的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:51:30.386Z","you":{"side":"black"},"players":{"red":{"username":"t_4perqg8pk5","isBot":false,"xiangqiScore":1000,"connected":false,"reconnectDeadline":"2026-12-01T09:52:28.680Z"},"black":{"username":"t_w94uokydzy","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null}},"gameNo":1,"board":[{"square":"a0","side":"red","hidden":true,"positionType":"rook","type":null},{"square":"b0","side":"red","hidden":true,"positionType":"horse","type":null},{"squa…
+B moved {"n":2,"side":"black","from":"a6","to":"a5","movedAs":"pawn","revealed":"horse","captured":null,"check":false}
+lobby banner: ⚡ 你有一局盲棋还没下完（t_4perqg8pk5的房间）。 掉线后 60 秒内回到对局可以继续，剩余 58 秒；超时未回按掉线判负。 回到对局
+reconnect-seconds: 58
+CHECK [PASS] 大厅横幅提示回到对局并显示剩余 58 秒
+SCREENSHOT 02-xq-lobby-return-banner.png (t_4perqg8pk5)
+A banner: 已重新连接，回到原对局。对方最近走了一步：黑 暗子(卒位) a6→a5 → 翻开为 馬（虚线框）。轮到你，本步剩余 59 秒。
+CHECK [PASS] A 回到原对局，看到掉线期间 B 走的 a6→a5，red connected=true
+CHECK [PASS] A 页面说明对方最近一步
+SCREENSHOT 03-xq-back-in-game.png (t_4perqg8pk5)
+CHECK [PASS] B 页面掉线标记消失
+SCREENSHOT 04-xq-opponent-back.png (t_w94uokydzy)
+t_4perqg8pk5 POST /api/rooms/rwggo0vxl9/xiangqi/moves {"from":"b0","to":"c2","moveNumber":2} -> 200 {"game":"xiangqi","roomId":"rwggo0vxl9","name":"t_4perqg8pk5的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:51:34.966Z","you":{"side":"red"},"players":{"red":{"username":"t_4perqg8pk5","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"username":"t_w94uokydzy","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null}},"gameNo":1,"board":[{"square":"a0","side":"red","hidden":true,"positionType":"rook","type":null},{"square":"c0","side":"red","hidden":true,"positionType":"elephant","type":null},{"square":"d0","side":"red",…
+CHECK [PASS] A 回来后继续走棋成功
+t_w94uokydzy POST /api/rooms/rwggo0vxl9/xiangqi/moves {"from":"a5","to":"c4","moveNumber":3} -> 200 {"game":"xiangqi","roomId":"rwggo0vxl9","name":"t_4perqg8pk5的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:51:38.990Z","you":{"side":"black"},"players":{"red":{"username":"t_4perqg8pk5","isBot":false,"xiangqiScore":1000,"connected":false,"reconnectDeadline":"2026-12-01T09:52:34.980Z"},"black":{"username":"t_w94uokydzy","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null}},"gameNo":1,"board":[{"square":"a0","side":"red","hidden":true,"positionType":"rook","type":null},{"square":"c0","side":"red","hidden":true,"positionType":"elephant","type":null},{"s…
+reconnect in 55.987s, A turn deadline in 59.996s
+CHECK [PASS] 快进 57 秒只越过回连截止、不越过 A 本步截止
+[造数] POST /api/test/rooms/rwggo0vxl9/fast-forward {"seconds":57} -> 200 {"deadlines":{"turn":"2026-12-01T09:51:41.989Z","reconnect":{"440":"2026-12-01T09:51:37.980Z"},"nextHand":null}}
+result {"winner":"black","reason":"disconnect","scored":true,"scores":{"red":{"before":1000,"after":990,"delta":-10},"black":{"before":1000,"after":1010,"delta":10}}}
+CHECK [PASS] 超过 60 秒未回：reason=disconnect，A 判负，计分
+B dialog: 你赢了 / t_4perqg8pk5掉线后 60 秒内没有回来，判负。 / 象棋积分 1,000 → 1,010 （+10） / 两人都点“再来一局”就开始新一局，红黑互换；任一方离开，房间关闭。 / 离开房间 / 再来一局
+SCREENSHOT 05-xq-opponent-not-back.png (t_w94uokydzy)
+CHECK [PASS] 积分 A 990、B 1010
+# TOTAL PASS 10 FAIL 0  ended=2026-12-01T09:51:40.376Z

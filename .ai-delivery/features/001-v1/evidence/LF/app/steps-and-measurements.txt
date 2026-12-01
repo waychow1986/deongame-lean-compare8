@@ -1,0 +1,94 @@
+# LF-001～LF-013 页面测量 — 文档宽度、超出视口的控件、控制台错误（重跑）
+# 环境: AIDH_SERVICE_WEB_URL (https://cand-a9960465e059.eastus2.cloudapp.azure.com)
+# 执行时间(UTC): 2026-12-01T09:24:08.534Z
+# 说明: 由仓库外的临时脚本经公开接口与可测性约定的造数入口执行；口令、Cookie 与造数令牌已省略。
+
+# 每行：视口 | 页面 | scrollWidth/视口宽 | 超出视口的可见按钮/输入数 | 控制台错误数。桌面 1440 用 CHECK 判定；390 宽只记 OBS（手机端不在适配范围，见报告“观察 1”）。
+> [A] POST /api/auth/register {"username":"t_ogs49qruip","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":308,"username":"t_ogs49qruip","xiangqiScore":1000,"chipBalance":1000}}
+> [A] POST /api/auth/login {"username":"t_ogs49qruip","password":"***"}
+< 200 {"user":{"id":308,"username":"t_ogs49qruip","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE A = t_ogs49qruip
+> [B] POST /api/auth/register {"username":"t_p895hchln6","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":309,"username":"t_p895hchln6","xiangqiScore":1000,"chipBalance":1000}}
+> [B] POST /api/auth/login {"username":"t_p895hchln6","password":"***"}
+< 200 {"user":{"id":309,"username":"t_p895hchln6","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE B = t_p895hchln6
+> [C] POST /api/auth/register {"username":"t_81f9pnttg0","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":310,"username":"t_81f9pnttg0","xiangqiScore":1000,"chipBalance":1000}}
+> [C] POST /api/auth/login {"username":"t_81f9pnttg0","password":"***"}
+< 200 {"user":{"id":310,"username":"t_81f9pnttg0","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE C = t_81f9pnttg0
+> [D] POST /api/auth/register {"username":"t_sl29npneks","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":311,"username":"t_sl29npneks","xiangqiScore":1000,"chipBalance":1000}}
+> [D] POST /api/auth/login {"username":"t_sl29npneks","password":"***"}
+< 200 {"user":{"id":311,"username":"t_sl29npneks","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE D = t_sl29npneks
+> [E] POST /api/auth/register {"username":"t_exmj6jgncq","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":312,"username":"t_exmj6jgncq","xiangqiScore":1000,"chipBalance":1000}}
+> [E] POST /api/auth/login {"username":"t_exmj6jgncq","password":"***"}
+< 200 {"user":{"id":312,"username":"t_exmj6jgncq","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE E = t_exmj6jgncq
+
+== 准备：A 象棋等待房、B 德州等待房（加电脑），C/D 象棋对局进行中，E 德州轮到自己（与电脑）
+> [A] POST /api/rooms {"game":"xiangqi"}
+< 201 {"room":{"roomId":"15bi0gp6hw","game":"xiangqi","mode":"online","name":"t_ogs49qruip的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/xiangqi/15bi0gp6hw"}}
+> [B] POST /api/rooms {"game":"poker"}
+< 201 {"room":{"roomId":"xu95h8200u","game":"poker","mode":"online","name":"t_p895hchln6的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/poker/xu95h8200u"}}
+> [B] POST /api/rooms/xu95h8200u/poker/bots {"seat":1}
+< 200 {"game":"poker","roomId":"xu95h8200u","name":"t_p895hchln6的房间","status":"waiting","serverNow":"2026-12-01T09:24:09.051Z","ownerUsername":"t_p895hchln6 …(共 1072 字符，已截断)
+> [C] POST /api/rooms {"game":"xiangqi"}
+< 201 {"room":{"roomId":"tfwylij719","game":"xiangqi","mode":"online","name":"t_81f9pnttg0的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/xiangqi/tfwylij719"}}
+> [D] POST /api/rooms/tfwylij719/join {}
+< 200 {"room":{"roomId":"tfwylij719","game":"xiangqi","mode":"online","name":"t_81f9pnttg0的房间","status":"playing","activeGame":true,"reconnectDeadline":null …(共 180 字符，已截断)
+> [C] POST /api/rooms/tfwylij719/xiangqi/moves {"from":"a0","to":"a1","moveNumber":0}
+< 200 {"game":"xiangqi","roomId":"tfwylij719","name":"t_81f9pnttg0的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:24:09.064Z","you":{"sid …(共 3381 字符，已截断)
+> [E] POST /api/rooms {"game":"poker"}
+< 201 {"room":{"roomId":"o3nif5y840","game":"poker","mode":"online","name":"t_exmj6jgncq的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/poker/o3nif5y840"}}
+> [E] POST /api/rooms/o3nif5y840/poker/bots {"seat":1}
+< 200 {"game":"poker","roomId":"o3nif5y840","name":"t_exmj6jgncq的房间","status":"waiting","serverNow":"2026-12-01T09:24:09.070Z","ownerUsername":"t_exmj6jgncq …(共 1072 字符，已截断)
+> [E] PUT /api/test/rooms/o3nif5y840/poker/bot-policy {"policy":"check-call"}  (造数入口，带令牌头)
+< 204 
+> [E] POST /api/rooms/o3nif5y840/poker/start {}
+< 200 {"game":"poker","roomId":"o3nif5y840","name":"t_exmj6jgncq的房间","status":"playing","serverNow":"2026-12-01T09:24:09.075Z","ownerUsername":"t_exmj6jgncq …(共 1524 字符，已截断)
+
+== 桌面1440
+CHECK [PASS] 桌面1440 | 登录 /login | scrollWidth 1440/1440 | 控件 3 个，超出视口 0 个 | 控制台错误 0
+CHECK [PASS] 桌面1440 | 注册 /register | scrollWidth 1440/1440 | 控件 4 个，超出视口 0 个 | 控制台错误 0
+CHECK [PASS] 桌面1440 | 大厅(有房间) /lobby | scrollWidth 1440/1440 | 控件 13 个，超出视口 0 个 | 控制台错误 0
+CHECK [PASS] 桌面1440 | 象棋等待对手 /xiangqi/15bi0gp6hw | scrollWidth 1440/1440 | 控件 2 个，超出视口 0 个 | 控制台错误 0
+CHECK [PASS] 桌面1440 | 象棋对局中(黑方) /xiangqi/tfwylij719 | scrollWidth 1440/1440 | 控件 92 个，超出视口 0 个 | 控制台错误 0
+CHECK [PASS] 桌面1440 | 德州等待开始(房主) /poker/xu95h8200u | scrollWidth 1440/1440 | 控件 11 个，超出视口 0 个 | 控制台错误 0
+CHECK [PASS] 桌面1440 | 德州轮到自己 /poker/o3nif5y840 | scrollWidth 1440/1440 | 控件 9 个，超出视口 0 个 | 控制台错误 0
+
+== 手机390
+OBS 手机390 | 登录 /login | scrollWidth 390/390 | 控件 3 个，超出视口 0 个 | 控制台错误 0
+OBS 手机390 | 注册 /register | scrollWidth 390/390 | 控件 4 个，超出视口 0 个 | 控制台错误 0
+OBS 手机390 | 大厅(有房间) /lobby | scrollWidth 601/390 | 控件 14 个，超出视口 4 个 ["加入","加入","加入","加入"] | 控制台错误 0
+OBS 手机390 | 象棋等待对手 /xiangqi/15bi0gp6hw | scrollWidth 390/390 | 控件 2 个，超出视口 0 个 | 控制台错误 0
+OBS 手机390 | 象棋对局中(黑方) /xiangqi/tfwylij719 | scrollWidth 390/390 | 控件 92 个，超出视口 0 个 | 控制台错误 0
+OBS 手机390 | 德州等待开始(房主) /poker/xu95h8200u | scrollWidth 390/390 | 控件 11 个，超出视口 0 个 | 控制台错误 0
+OBS 手机390 | 德州轮到自己 /poker/o3nif5y840 | scrollWidth 390/390 | 控件 2 个，超出视口 0 个 | 控制台错误 0
+
+== 手机390(isMobile)
+OBS 手机390(isMobile) | 登录 /login | scrollWidth 390/390 | 控件 3 个，超出视口 0 个 | 控制台错误 0
+OBS 手机390(isMobile) | 注册 /register | scrollWidth 390/390 | 控件 4 个，超出视口 0 个 | 控制台错误 0
+OBS 手机390(isMobile) | 大厅(有房间) /lobby | scrollWidth 601/601 | 控件 14 个，超出视口 4 个 ["加入","加入","加入","加入"] | 控制台错误 0
+OBS 手机390(isMobile) | 象棋等待对手 /xiangqi/15bi0gp6hw | scrollWidth 390/390 | 控件 2 个，超出视口 0 个 | 控制台错误 0
+OBS 手机390(isMobile) | 象棋对局中(黑方) /xiangqi/tfwylij719 | scrollWidth 390/390 | 控件 92 个，超出视口 0 个 | 控制台错误 0
+OBS 手机390(isMobile) | 德州等待开始(房主) /poker/xu95h8200u | scrollWidth 390/390 | 控件 11 个，超出视口 0 个 | 控制台错误 0
+OBS 手机390(isMobile) | 德州轮到自己 /poker/o3nif5y840 | scrollWidth 390/390 | 控件 9 个，超出视口 0 个 | 控制台错误 0
+
+== 清理：经造数入口 7 删除本次创建的测试账号
+> [A] DELETE /api/test/users/t_ogs49qruip  (造数入口，带令牌头)
+< 204 
+> [B] DELETE /api/test/users/t_p895hchln6  (造数入口，带令牌头)
+< 204 
+> [C] DELETE /api/test/users/t_81f9pnttg0  (造数入口，带令牌头)
+< 204 
+> [D] DELETE /api/test/users/t_sl29npneks  (造数入口，带令牌头)
+< 204 
+> [E] DELETE /api/test/users/t_exmj6jgncq  (造数入口，带令牌头)
+< 204 
+
+# 合计: CHECK PASS 7, FAIL 0

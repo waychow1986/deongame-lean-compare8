@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>登录 · DeonGame</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="topbar" id="topbar"></div>
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <h1>登录 DeonGame</h1>
+    <div class="muted">盲棋 · 德州扑克 对战大厅</div>
+    <div id="msg"></div>
+    <form id="f" onsubmit="return doLogin()">
+      <div class="field"><label>用户名</label><input id="u" value="小明" autocomplete="off"></div>
+      <div class="field"><label>密码</label><input id="p" type="password" value="123456"></div>
+      <button class="btn primary block lg" type="submit">登录</button>
+    </form>
+    <p class="muted small" style="text-align:center;margin-top:16px">还没有账号？<a href="register.html">注册</a></p>
+  </div>
+</div>
+<script src="proto.js"></script>
+<script>
+P.topbar({ loggedIn: false });
+var st = P.qs('state') || 'normal';
+var msg = document.getElementById('msg');
+function render() {
+  msg.innerHTML = '';
+  document.getElementById('p').classList.remove('err');
+  if (st === 'wrongpwd') {
+    msg.innerHTML = '<div class="alert error">用户名或密码错误，请重新输入。</div>';
+    document.getElementById('p').classList.add('err');
+    document.getElementById('p').value = '';
+  } else if (st === 'loggedout') {
+    msg.innerHTML = '<div class="alert info">你已退出登录。</div>';
+  } else if (st === 'needlogin') {
+    msg.innerHTML = '<div class="alert warn">请先登录。未登录不能进入大厅和房间。</div>';
+  } else if (st === 'registered') {
+    msg.innerHTML = '<div class="alert success">注册成功，请用新账号登录。</div>';
+    document.getElementById('u').value = 'newplayer01';
+    document.getElementById('p').value = '';
+  } else if (st === 'empty') {
+    msg.innerHTML = '<div class="alert error">请输入用户名和密码。</div>';
+  }
+}
+function doLogin() {
+  var u = document.getElementById('u').value.trim(), p = document.getElementById('p').value;
+  if (!u || !p) { st = 'empty'; render(); return false; }
+  if (p !== '123456') { st = 'wrongpwd'; render(); return false; }
+  location.href = 'lobby.html';
+  return false;
+}
+render();
+P.panel([
+  { sec: '登录页状态' },
+  { key: 'normal', label: '默认（演示密码 123456）', href: 'login.html' },
+  { key: 'wrongpwd', label: '密码错误', href: 'login.html?state=wrongpwd' },
+  { key: 'empty', label: '未填写', href: 'login.html?state=empty' },
+  { key: 'needlogin', label: '未登录访问大厅被拦截', href: 'login.html?state=needlogin' },
+  { key: 'registered', label: '注册成功后跳回', href: 'login.html?state=registered' },
+  { key: 'loggedout', label: '退出登录后', href: 'login.html?state=loggedout' }
+], st);
+</script>
+</body>
+</html>

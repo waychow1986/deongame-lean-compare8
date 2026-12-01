@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 3,
+  "dependencies": [
+    {
+      "name": "game-db",
+      "kind": "postgresql",
+      "purpose": "保存需要长期保留的数据：账号（用户名、口令哈希）、登录会话、象棋积分、德州扑克筹码余额，以及每局象棋、每手德州扑克结算的幂等记录（AC1、AC2、AC11、AC14：重新登录后积分与余额保持不变）。房间和进行中的对局只在应用进程内存中，不写入数据库。",
+      "recommendation": {
+        "form": "container",
+        "reason": "项目从零新建，系统现状中没有记录客户对数据库的偏好；需求只要求账号与两个数值长期保留，数据量小，开源 PostgreSQL 以容器运行是满足需求的最简单做法，dev 与 test 环境都能用平台容器得到真实实例。客户以后要用托管数据库时，可在准备依赖时改为客户提供，接入字段不变（SSLMODE 填 require）。"
+      },
+      "realInstance": { "dev": true, "test": true },
+      "access": {
+        "fields": [
+          { "name": "ADDRESS", "purpose": "数据库地址", "target": true, "example": "<主机名>:<端口>" },
+          { "name": "DATABASE", "purpose": "数据库名", "example": "<数据库名>" },
+          { "name": "USERNAME", "purpose": "应用连接数据库用的用户名", "example": "<用户名>" },
+          { "name": "PASSWORD", "purpose": "应用连接数据库用的口令", "secret": true },
+          { "name": "SSLMODE", "purpose": "是否要求 TLS 连接：disable（平台容器，集群内明文）或 require（客户提供的托管数据库）", "example": "disable" }
+        ]
+      },
+      "probe": { "path": "deploy/probe/game-db.sh" },
+      "container": {
+        "image": "postgres:16",
+        "ports": [ { "name": "pg", "port": 5432 } ],
+        "health": { "port": "pg" },
+        "env": {
+          "POSTGRES_USER": "deongame",
+          "POSTGRES_DB": "deongame",
+          "POSTGRES_PASSWORD": "{{secret.POSTGRES_PASSWORD}}",
+          "PGDATA": "/var/lib/postgresql/data/pgdata"
+        },
+        "generatedSecrets": [ "POSTGRES_PASSWORD" ],
+        "storage": { "path": "/var/lib/postgresql/data", "sizeGi": 2 },
+        "runAs": { "user": 999, "group": 999 },
+        "connection": {
+          "ADDRESS": "{{host}}:{{port.pg}}",
+          "DATABASE": "deongame",
+          "USERNAME": "deongame",
+          "PASSWORD": "{{secret.POSTGRES_PASSWORD}}",
+          "SSLMODE": "disable"
+        }
+      },
+      "sharing": {
+        "description": "复用其他项目的 PostgreSQL 实例时，应为本项目单独建一个数据库和只属于它的登录用户，应用只在这个数据库里建表；不要与其他项目共用数据库或用户。"
+      }
+    }
+  ],
+  "secrets": [
+    {
+      "name": "TEST_HOOKS_TOKEN",
+      "purpose": "只在 dev 与 test 环境开启测试造数入口（/api/test/*：固定象棋局面、指定下一手牌序、调快计时、设置测试账号的积分与余额、读取暗子身份）；请求头 X-Test-Hooks-Token 必须等于此值。未提供（例如生产环境）时这些入口一律返回 404。任意 32 位以上的随机串即可。",
+      "environments": [ "dev", "test" ],
+      "required": false
+    }
+  ]
+}

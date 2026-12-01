@@ -1,0 +1,133 @@
+# AC6 开局布局 — 操作步骤与接口记录（重跑）
+# 环境: AIDH_SERVICE_WEB_URL (https://cand-a9960465e059.eastus2.cloudapp.azure.com)
+# 执行时间(UTC): 2026-12-01T09:22:59.521Z
+# 说明: 由仓库外的临时脚本经公开接口与可测性约定的造数入口执行；口令、Cookie 与造数令牌已省略。
+
+> [A] POST /api/auth/register {"username":"t_7g2fug9rt6","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":295,"username":"t_7g2fug9rt6","xiangqiScore":1000,"chipBalance":1000}}
+> [A] POST /api/auth/login {"username":"t_7g2fug9rt6","password":"***"}
+< 200 {"user":{"id":295,"username":"t_7g2fug9rt6","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE A = t_7g2fug9rt6
+> [B] POST /api/auth/register {"username":"t_o6azguxado","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":296,"username":"t_o6azguxado","xiangqiScore":1000,"chipBalance":1000}}
+> [B] POST /api/auth/login {"username":"t_o6azguxado","password":"***"}
+< 200 {"user":{"id":296,"username":"t_o6azguxado","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE B = t_o6azguxado
+
+== A 建象棋房，B 加入（自动开局）
+> [A] POST /api/rooms {"game":"xiangqi"}
+< 201 {"room":{"roomId":"cbh3ztyf09","game":"xiangqi","mode":"online","name":"t_7g2fug9rt6的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/xiangqi/cbh3ztyf09"}}
+> [B] POST /api/rooms/cbh3ztyf09/join {}
+< 200 {"room":{"roomId":"cbh3ztyf09","game":"xiangqi","mode":"online","name":"t_7g2fug9rt6的房间","status":"playing","activeGame":true,"reconnectDeadline":null,"url":"/xiangqi/cbh3ztyf09"}}
+
+== 第 1 局：检查双方视角布局与真实身份
+> [A] GET /api/rooms/cbh3ztyf09/state
+< 200 {"game":"xiangqi","roomId":"cbh3ztyf09","name":"t_7g2fug9rt6的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:22:59.712Z","you":{"side":"red"},"players":{"red":{"username":"t_7g2fug9rt6","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"username":"t_o6azguxado","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null}},"gameNo":1,"board":[{"square":"a0","side":"red","hidden":true,"positionType":"rook","type":null},{"square":"b0","side":"red","hidden":true,"positionType":"horse","type":null},{"square":"c0","side":"red","hidden":true,"positionType":"elephant","type":null},{"square":"d0","side":"red","hidden":true,"positionType":"advisor","type":null},{"square":"e0","side":"red","hidden":false,"positionType":null,"type":"king"},{"square":"f0","side":"red","hidden":true,"positionType":"advisor","type":null},{"square":"g0","side":"red","hidden":true,"positionType":"elephant","type":null},{"square":"h0","side":"red","hidden":true,"positionType":"horse","type":null},{"square":"i0","side":"red","hidden":true,"positionType":"rook","type":null},{"square":"b2","side":"red","hidden":true,"positionType":"cannon","type":null},{"square":"h2","side":"red","hidden":true,"positionType":"cannon","type":null},{"square":"a3","side":"red","hidden":true,"positionType":"pawn","type":null},{"square":"c3","side":"red","hidden":true,"positionType":"pawn","type":null},{"square":"e3","side":"red","hidden":true,"positionType":"pawn","type":null},{"square":"g3","side":"red","hidden":true,"positionType":"pawn","type":null},{"square":"i3","side":"red","hidden":true,"positionType":"pawn","type":null},{"square":"a6","side":"black","hidden":true,"positionType":"pawn","type":null},{"square":"c6","side":"black","hidden":true,"positionType":"pawn","type":null},{"square":"e6","side":"black","hidden":true,"positionType":"pawn","type":null},{"square":"g6","side":"black","hidden":true,"positionType":"pawn","type":null},{"square":"i6","side":"black","hidden":true,"positionType":"pawn","type":null},{"square":"b7","side":"black","hidden":true,"positionType":"cannon","type":null},{"square":"h7","side":"black","hidden":true,"positionType":"cannon","type":null},{"square":"a9","side":"black","hidden":true,"positionType":"rook","type":null},{"square":"b9","side":"black","hidden":true,"positionType":"horse","type":null},{"square":"c9","side":"black","hidden":true,"positionType":"elephant","type":null},{"square":"d9","side":"black","hid …(共 3497 字符，已截断)
+CHECK [PASS] A 视角：32 子，只有红帅 e0、黑将 e9 为明子
+CHECK [PASS] A 视角：30 个暗子 type 全为 null
+CHECK [PASS] A 视角：每方 15 暗子正好在本方 15 个原始位置
+CHECK [PASS] A 视角：每个暗子 positionType 与位置类型一致
+CHECK [PASS] B 视角：32 子，只有红帅 e0、黑将 e9 为明子
+CHECK [PASS] B 视角：30 个暗子 type 全为 null
+CHECK [PASS] B 视角：每方 15 暗子正好在本方 15 个原始位置
+CHECK [PASS] B 视角：每个暗子 positionType 与位置类型一致
+> [A] GET /api/test/rooms/cbh3ztyf09/xiangqi/hidden  (造数入口，带令牌头)
+< 200 {"gameNo":1,"pieces":[{"square":"a0","side":"red","type":"advisor"},{"square":"b0","side":"red","type":"elephant"},{"square":"c0","side":"red","type":"horse"},{"square":"d0","side":"red","type":"horse …(共 1383 字符，已截断)
+CHECK [PASS] 造数入口 3 对照：每方真实构成为 2 车 2 马 2 相 2 仕 2 炮 5 兵
+CHECK [PASS] 造数入口 3 对照：暗子都在本方原始位置（不跨阵营）
+   NOTE 第 1 局真实排列: a0:advisor a3:cannon a6:pawn a9:rook b0:elephant b2:pawn b7:pawn b9:advisor c0:horse c3:cannon c6:horse c9:pawn d0:horse d9:elephant e3:pawn e6:pawn f0:rook f9:advisor g0:pawn g3:rook g6:elephant g9:horse h0:pawn h2:elephant h7:pawn h9:cannon i0:advisor i3:pawn i6:rook i9:cannon
+> [A] POST /api/rooms/cbh3ztyf09/xiangqi/resign {}
+< 200 {"game":"xiangqi","roomId":"cbh3ztyf09","name":"t_7g2fug9rt6的房间","mode":"online","status":"ended","serverNow":"2026-12-01T09:22:59.722Z","you":{"side":"red"},"players":{"red":{"username":"t_7g2fug9rt6 …(共 3294 字符，已截断)
+> [A] POST /api/rooms/cbh3ztyf09/xiangqi/rematch {}
+< 200 {"game":"xiangqi","roomId":"cbh3ztyf09","name":"t_7g2fug9rt6的房间","mode":"online","status":"ended","serverNow":"2026-12-01T09:22:59.725Z","you":{"side" …(共 3293 字符，已截断)
+> [B] POST /api/rooms/cbh3ztyf09/xiangqi/rematch {}
+< 200 {"game":"xiangqi","roomId":"cbh3ztyf09","name":"t_7g2fug9rt6的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:22:59.728Z","you":{"sid …(共 3496 字符，已截断)
+
+== 第 2 局：检查双方视角布局与真实身份
+CHECK [PASS] A 视角：32 子，只有红帅 e0、黑将 e9 为明子
+CHECK [PASS] A 视角：30 个暗子 type 全为 null
+CHECK [PASS] A 视角：每方 15 暗子正好在本方 15 个原始位置
+CHECK [PASS] A 视角：每个暗子 positionType 与位置类型一致
+CHECK [PASS] B 视角：32 子，只有红帅 e0、黑将 e9 为明子
+CHECK [PASS] B 视角：30 个暗子 type 全为 null
+CHECK [PASS] B 视角：每方 15 暗子正好在本方 15 个原始位置
+CHECK [PASS] B 视角：每个暗子 positionType 与位置类型一致
+> [A] GET /api/test/rooms/cbh3ztyf09/xiangqi/hidden  (造数入口，带令牌头)
+< 200 {"gameNo":2,"pieces":[{"square":"a0","side":"red","type":"horse"},{"square":"b0","side":"red","type":"rook"},{"square":"c0","side":"red","type":"cannon"},{"square":"d0","side":"red","type":"rook"},{"s …(共 1383 字符，已截断)
+CHECK [PASS] 造数入口 3 对照：每方真实构成为 2 车 2 马 2 相 2 仕 2 炮 5 兵
+CHECK [PASS] 造数入口 3 对照：暗子都在本方原始位置（不跨阵营）
+   NOTE 第 2 局真实排列: a0:horse a3:pawn a6:rook a9:elephant b0:rook b2:pawn b7:pawn b9:horse c0:cannon c3:horse c6:pawn c9:elephant d0:rook d9:pawn e3:pawn e6:advisor f0:elephant f9:horse g0:pawn g3:advisor g6:pawn g9:rook h0:cannon h2:elephant h7:pawn h9:cannon i0:advisor i3:pawn i6:cannon i9:advisor
+> [A] POST /api/rooms/cbh3ztyf09/xiangqi/resign {}
+< 200 {"game":"xiangqi","roomId":"cbh3ztyf09","name":"t_7g2fug9rt6的房间","mode":"online","status":"ended","serverNow":"2026-12-01T09:22:59.744Z","you":{"side":"black"},"players":{"red":{"username":"t_o6azguxa …(共 3293 字符，已截断)
+> [A] POST /api/rooms/cbh3ztyf09/xiangqi/rematch {}
+< 200 {"game":"xiangqi","roomId":"cbh3ztyf09","name":"t_7g2fug9rt6的房间","mode":"online","status":"ended","serverNow":"2026-12-01T09:22:59.748Z","you":{"side" …(共 3292 字符，已截断)
+> [B] POST /api/rooms/cbh3ztyf09/xiangqi/rematch {}
+< 200 {"game":"xiangqi","roomId":"cbh3ztyf09","name":"t_7g2fug9rt6的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:22:59.752Z","you":{"sid …(共 3169 字符，已截断)
+
+== 第 3 局：检查双方视角布局与真实身份
+CHECK [PASS] A 视角：32 子，只有红帅 e0、黑将 e9 为明子
+CHECK [PASS] A 视角：30 个暗子 type 全为 null
+CHECK [PASS] A 视角：每方 15 暗子正好在本方 15 个原始位置
+CHECK [PASS] A 视角：每个暗子 positionType 与位置类型一致
+CHECK [PASS] B 视角：32 子，只有红帅 e0、黑将 e9 为明子
+CHECK [PASS] B 视角：30 个暗子 type 全为 null
+CHECK [PASS] B 视角：每方 15 暗子正好在本方 15 个原始位置
+CHECK [PASS] B 视角：每个暗子 positionType 与位置类型一致
+> [A] GET /api/test/rooms/cbh3ztyf09/xiangqi/hidden  (造数入口，带令牌头)
+< 200 {"gameNo":3,"pieces":[{"square":"a0","side":"red","type":"pawn"},{"square":"b0","side":"red","type":"advisor"},{"square":"c0","side":"red","type":"pawn"},{"square":"d0","side":"red","type":"horse"},{" …(共 1383 字符，已截断)
+CHECK [PASS] 造数入口 3 对照：每方真实构成为 2 车 2 马 2 相 2 仕 2 炮 5 兵
+CHECK [PASS] 造数入口 3 对照：暗子都在本方原始位置（不跨阵营）
+   NOTE 第 3 局真实排列: a0:pawn a3:horse a6:pawn a9:elephant b0:advisor b2:cannon b7:elephant b9:advisor c0:pawn c3:advisor c6:horse c9:pawn d0:horse d9:cannon e3:pawn e6:pawn f0:pawn f9:pawn g0:cannon g3:elephant g6:pawn g9:rook h0:rook h2:pawn h7:advisor h9:rook i0:rook i3:elephant i6:cannon i9:horse
+> [A] POST /api/rooms/cbh3ztyf09/xiangqi/resign {}
+< 200 {"game":"xiangqi","roomId":"cbh3ztyf09","name":"t_7g2fug9rt6的房间","mode":"online","status":"ended","serverNow":"2026-12-01T09:22:59.766Z","you":{"side":"red"},"players":{"red":{"username":"t_7g2fug9rt6 …(共 3293 字符，已截断)
+> [A] POST /api/rooms/cbh3ztyf09/xiangqi/rematch {}
+< 200 {"game":"xiangqi","roomId":"cbh3ztyf09","name":"t_7g2fug9rt6的房间","mode":"online","status":"ended","serverNow":"2026-12-01T09:22:59.769Z","you":{"side" …(共 3292 字符，已截断)
+> [B] POST /api/rooms/cbh3ztyf09/xiangqi/rematch {}
+< 200 {"game":"xiangqi","roomId":"cbh3ztyf09","name":"t_7g2fug9rt6的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:22:59.773Z","you":{"sid …(共 3496 字符，已截断)
+
+== 第 4 局：检查双方视角布局与真实身份
+CHECK [PASS] A 视角：32 子，只有红帅 e0、黑将 e9 为明子
+CHECK [PASS] A 视角：30 个暗子 type 全为 null
+CHECK [PASS] A 视角：每方 15 暗子正好在本方 15 个原始位置
+CHECK [PASS] A 视角：每个暗子 positionType 与位置类型一致
+CHECK [PASS] B 视角：32 子，只有红帅 e0、黑将 e9 为明子
+CHECK [PASS] B 视角：30 个暗子 type 全为 null
+CHECK [PASS] B 视角：每方 15 暗子正好在本方 15 个原始位置
+CHECK [PASS] B 视角：每个暗子 positionType 与位置类型一致
+> [A] GET /api/test/rooms/cbh3ztyf09/xiangqi/hidden  (造数入口，带令牌头)
+< 200 {"gameNo":4,"pieces":[{"square":"a0","side":"red","type":"pawn"},{"square":"b0","side":"red","type":"pawn"},{"square":"c0","side":"red","type":"pawn"},{"square":"d0","side":"red","type":"elephant"},{" …(共 1383 字符，已截断)
+CHECK [PASS] 造数入口 3 对照：每方真实构成为 2 车 2 马 2 相 2 仕 2 炮 5 兵
+CHECK [PASS] 造数入口 3 对照：暗子都在本方原始位置（不跨阵营）
+   NOTE 第 4 局真实排列: a0:pawn a3:rook a6:pawn a9:elephant b0:pawn b2:horse b7:pawn b9:advisor c0:pawn c3:horse c6:rook c9:horse d0:elephant d9:pawn e3:cannon e6:rook f0:elephant f9:pawn g0:cannon g3:advisor g6:advisor g9:pawn h0:pawn h2:pawn h7:cannon h9:elephant i0:rook i3:advisor i6:cannon i9:horse
+> [A] POST /api/rooms/cbh3ztyf09/xiangqi/resign {}
+< 200 {"game":"xiangqi","roomId":"cbh3ztyf09","name":"t_7g2fug9rt6的房间","mode":"online","status":"ended","serverNow":"2026-12-01T09:22:59.787Z","you":{"side":"black"},"players":{"red":{"username":"t_o6azguxa …(共 3293 字符，已截断)
+> [A] POST /api/rooms/cbh3ztyf09/xiangqi/rematch {}
+< 200 {"game":"xiangqi","roomId":"cbh3ztyf09","name":"t_7g2fug9rt6的房间","mode":"online","status":"ended","serverNow":"2026-12-01T09:22:59.790Z","you":{"side" …(共 3292 字符，已截断)
+> [B] POST /api/rooms/cbh3ztyf09/xiangqi/rematch {}
+< 200 {"game":"xiangqi","roomId":"cbh3ztyf09","name":"t_7g2fug9rt6的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:22:59.793Z","you":{"sid …(共 3169 字符，已截断)
+
+== 第 5 局：检查双方视角布局与真实身份
+CHECK [PASS] A 视角：32 子，只有红帅 e0、黑将 e9 为明子
+CHECK [PASS] A 视角：30 个暗子 type 全为 null
+CHECK [PASS] A 视角：每方 15 暗子正好在本方 15 个原始位置
+CHECK [PASS] A 视角：每个暗子 positionType 与位置类型一致
+CHECK [PASS] B 视角：32 子，只有红帅 e0、黑将 e9 为明子
+CHECK [PASS] B 视角：30 个暗子 type 全为 null
+CHECK [PASS] B 视角：每方 15 暗子正好在本方 15 个原始位置
+CHECK [PASS] B 视角：每个暗子 positionType 与位置类型一致
+> [A] GET /api/test/rooms/cbh3ztyf09/xiangqi/hidden  (造数入口，带令牌头)
+< 200 {"gameNo":5,"pieces":[{"square":"a0","side":"red","type":"pawn"},{"square":"b0","side":"red","type":"rook"},{"square":"c0","side":"red","type":"cannon"},{"square":"d0","side":"red","type":"cannon"},{" …(共 1383 字符，已截断)
+CHECK [PASS] 造数入口 3 对照：每方真实构成为 2 车 2 马 2 相 2 仕 2 炮 5 兵
+CHECK [PASS] 造数入口 3 对照：暗子都在本方原始位置（不跨阵营）
+   NOTE 第 5 局真实排列: a0:pawn a3:pawn a6:advisor a9:pawn b0:rook b2:advisor b7:rook b9:pawn c0:cannon c3:horse c6:elephant c9:cannon d0:cannon d9:advisor e3:horse e6:rook f0:pawn f9:pawn g0:pawn g3:pawn g6:pawn g9:elephant h0:rook h2:advisor h7:pawn h9:horse i0:elephant i3:elephant i6:cannon i9:horse
+
+== 多局排列比较
+CHECK [PASS] 5 局得到 5 种不同排列（不总相同）
+
+== 清理：经造数入口 7 删除本次创建的测试账号
+> [A] DELETE /api/test/users/t_7g2fug9rt6  (造数入口，带令牌头)
+< 204 
+> [B] DELETE /api/test/users/t_o6azguxado  (造数入口，带令牌头)
+< 204 
+
+# 合计: CHECK PASS 51, FAIL 0

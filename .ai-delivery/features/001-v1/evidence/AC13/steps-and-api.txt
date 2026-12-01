@@ -1,0 +1,187 @@
+# AC13 德州扑克结算 — 操作步骤与接口记录（重跑）
+# 本文件为与 AC12 同一次执行的完整记录副本（同一房间连续 3 手）。AC13 的判定点是带 [AC13] 标记的 CHECK 行：第 1 手比牌（一对A 胜 一对K，±360）、第 2 手平分底池、第 3 手只剩一人直接赢 30，以及每手后的 /api/me 余额。
+
+# 环境: AIDH_SERVICE_WEB_URL (https://cand-a9960465e059.eastus2.cloudapp.azure.com)
+# 执行时间(UTC): 2026-12-01T09:22:47.345Z
+# 说明: 由仓库外的临时脚本经公开接口与可测性约定的造数入口执行；口令、Cookie 与造数令牌已省略。
+
+> [A] POST /api/auth/register {"username":"t_xcj501j7vt","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":290,"username":"t_xcj501j7vt","xiangqiScore":1000,"chipBalance":1000}}
+> [A] POST /api/auth/login {"username":"t_xcj501j7vt","password":"***"}
+< 200 {"user":{"id":290,"username":"t_xcj501j7vt","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE A = t_xcj501j7vt
+> [B] POST /api/auth/register {"username":"t_8ljj16392y","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":291,"username":"t_8ljj16392y","xiangqiScore":1000,"chipBalance":1000}}
+> [B] POST /api/auth/login {"username":"t_8ljj16392y","password":"***"}
+< 200 {"user":{"id":291,"username":"t_8ljj16392y","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE B = t_8ljj16392y
+
+== 1 A 创建德州房；1 人时开始被拒
+> [A] POST /api/rooms {"game":"poker"}
+< 201 {"room":{"roomId":"k25ro5pvx4","game":"poker","mode":"online","name":"t_xcj501j7vt的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/poker/k25ro5pvx4"}}
+CHECK [PASS] A 创建德州房 201
+> [A] POST /api/rooms/k25ro5pvx4/poker/start {}
+< 409 {"error":{"code":"NOT_ENOUGH_PLAYERS","message":"至少 2 人才能开始"}}
+CHECK [PASS] 1 人开始 409 NOT_ENOUGH_PLAYERS
+
+== 2 B 在大厅列表看到并加入；B 点开始被拒（非房主）
+> [B] GET /api/rooms?game=poker&pageSize=50
+< 200 {"items":[{"roomId":"k25ro5pvx4","name":"t_xcj501j7vt的房间","game":"poker","owner":{"username":"t_xcj501j7vt","xiangqiScore":null},"seats":{"taken":1,"max":9,"bots":0},"status":"waiting","joinNote":null,"createdAt":"2026-12-01T09:22:47.629Z"}],"page":1,"pageSize":50,"total":1}
+CHECK [PASS] B 的大厅列表中有该房间
+> [B] POST /api/rooms/k25ro5pvx4/join {}
+< 200 {"room":{"roomId":"k25ro5pvx4","game":"poker","mode":"online","name":"t_xcj501j7vt的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/poker/k25ro5pvx4"}}
+CHECK [PASS] B 加入 200
+> [B] POST /api/rooms/k25ro5pvx4/poker/start {}
+< 403 {"error":{"code":"NOT_OWNER","message":"只有房主可以这样做"}}
+CHECK [PASS] B 开始 403 NOT_OWNER
+
+== 3 设定第 1 手牌序（造数入口 4）：A As Ah，B Ks Kh，公共牌 7d 9s Jc / 2c / 4h（发牌顺序：小盲起每人一张发两轮，烧1翻3、烧1转、烧1河）
+> [A] PUT /api/test/rooms/k25ro5pvx4/poker/next-deck {"cards":["As","Ks","Ah","Kh","5s","7d","9s","Jc","6h","2c","8c","4h"]}  (造数入口，带令牌头)
+< 204 
+CHECK [PASS] 指定牌序 204
+   NOTE 预期：第1手每人投入 60(翻牌前)+100(翻牌)+0(转牌)+200(河牌)=360，底池 720；A 一对A 胜 B 一对K；A 1000→1360，B 1000→640
+
+== 4 A 开始第 1 手
+> [A] POST /api/rooms/k25ro5pvx4/poker/start {}
+< 200 {"game":"poker","roomId":"k25ro5pvx4","name":"t_xcj501j7vt的房间","status":"playing","serverNow":"2026-12-01T09:22:47.650Z","ownerUsername":"t_xcj501j7vt","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcj501j7vt","isOwner":true,"chipBalance":1000,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":990,"streetBet":10,"handBet":10,"lastAction":{"action":"sb","amount":10,"auto":nu …(共 1537 字符，已截断)
+CHECK [PASS] A 开始 200
+> [A] GET /api/rooms/k25ro5pvx4/state
+< 200 {"game":"poker","roomId":"k25ro5pvx4","name":"t_xcj501j7vt的房间","status":"playing","serverNow":"2026-12-01T09:22:47.652Z","ownerUsername":"t_xcj501j7vt","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcj501j7vt","isOwner":true,"chipBalance":1000,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":990,"streetBet":10,"handBet":10,"lastAction":{"action":"sb","amount":10,"auto":null},"holeCards":["As","Ah"]},{"seat":1,"kind":"human","username":"t_8ljj16392y","isOwner":false,"chipBalance":1000,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":980,"streetBet":20,"handBet":20,"lastAction":{"action":"bb","amount":20,"auto":null},"holeCards":null},null,null,null,null,null,null,null],"hand":{"handNo":1,"dealerSeat":0,"smallBlindSeat":0,"bigBlindSeat":1,"street":"preflop","board":[],"pot":30,"currentBet":20,"toActSeat":0,"actionDeadline":"2026-12-01T09:23:17.650Z","yourOptions":{"canFold":true,"canCheck":false,"callAmount":10,"canRaise":true,"minRaiseTo":40,"maxRaiseTo":1000,"handRankName":"一对"}},"lastHandResult":null,"nextHandAt":null,"log":[{"time":"2026-12-01T09:22:47.629Z","text":"t_xcj501j7vt 创建了房间"},{"time":"2026-12-01T09:22:47.639Z","text":"t_8ljj16392y 加入了牌桌"},{"time":"2026-12-01T09:22:47.649Z …(共 1537 字符，已截断)
+> [B] GET /api/rooms/k25ro5pvx4/state
+< 200 {"game":"poker","roomId":"k25ro5pvx4","name":"t_xcj501j7vt的房间","status":"playing","serverNow":"2026-12-01T09:22:47.655Z","ownerUsername":"t_xcj501j7vt","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":1,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcj501j7vt","isOwner":true,"chipBalance":1000,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":990,"streetBet":10,"handBet":10,"lastAction":{"action":"sb","amount":10,"auto":null},"holeCards":null},{"seat":1,"kind":"human","username":"t_8ljj16392y","isOwner":false,"chipBalance":1000,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":980,"streetBet":20,"handBet":20,"lastAction":{"action":"bb","amount":20,"auto":null},"holeCards":["Ks","Kh"]},null,null,null,null,null,null,null],"hand":{"handNo":1,"dealerSeat":0,"smallBlindSeat":0,"bigBlindSeat":1,"street":"preflop","board":[],"pot":30,"currentBet":20,"toActSeat":0,"actionDeadline":"2026-12-01T09:23:17.650Z","yourOptions":null},"lastHandResult":null,"nextHandAt":null,"log":[{"time":"2026-12-01T09:22:47.629Z","text":"t_xcj501j7vt 创建了房间"},{"time":"2026-12-01T09:22:47.639Z","text":"t_8ljj16392y 加入了牌桌"},{"time":"2026-12-01T09:22:47.649Z","text":"第 1 手开始，庄家 t_xcj501j7vt"}]}
+CHECK [PASS] 盲注 10/20，每手额度 1000
+CHECK [PASS] 两人时庄家(A,0号)下小盲，B 大盲
+CHECK [PASS] 底池 30、翻牌前无公共牌、A 先行动
+CHECK [PASS] A 只看到自己两张底牌，B 的底牌为 null
+CHECK [PASS] B 只看到自己两张底牌，A 的底牌为 null
+CHECK [PASS] A 底牌与指定牌序一致
+
+== 5 B 抢先行动被拒；A 加注到 60
+> [B] POST /api/rooms/k25ro5pvx4/poker/actions {"handNo":1,"action":"check"}
+< 409 {"error":{"code":"NOT_YOUR_TURN","message":"还没轮到你"}}
+CHECK [PASS] B 抢先 409 NOT_YOUR_TURN
+> [A] POST /api/rooms/k25ro5pvx4/poker/actions {"handNo":1,"action":"raise","amount":60}
+< 200 {"game":"poker","roomId":"k25ro5pvx4","name":"t_xcj501j7vt的房间","status":"playing","serverNow":"2026-12-01T09:22:47.661Z","ownerUsername":"t_xcj501j7vt","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcj501j7vt","isOwner":true,"chipBalance":1000," …(共 1490 字符，已截断)
+CHECK [PASS] A 加注到 60 成功
+
+== 6 B 面对加注：过牌、加到 80、加到 1001 被拒；跟注 40
+CHECK [PASS] B 需跟注 40，不能过牌（callAmount=40）
+> [B] POST /api/rooms/k25ro5pvx4/poker/actions {"handNo":1,"action":"check"}
+< 422 {"error":{"code":"INVALID_ACTION","message":"有人下注，不能过牌","details":{"reason":"CANNOT_CHECK"}}}
+CHECK [PASS] 过牌 422 CANNOT_CHECK
+> [B] POST /api/rooms/k25ro5pvx4/poker/actions {"handNo":1,"action":"raise","amount":80}
+< 422 {"error":{"code":"INVALID_ACTION","message":"至少要加注到 100","details":{"reason":"RAISE_TOO_SMALL","minRaiseTo":100}}}
+CHECK [PASS] 加到 80 被拒 RAISE_TOO_SMALL，minRaiseTo 100
+> [B] POST /api/rooms/k25ro5pvx4/poker/actions {"handNo":1,"action":"raise","amount":1001}
+< 422 {"error":{"code":"INVALID_ACTION","message":"这一手最多下注到 1000","details":{"reason":"RAISE_EXCEEDS_STACK","maxRaiseTo":1000}}}
+CHECK [PASS] 加到 1001 被拒 RAISE_EXCEEDS_STACK，maxRaiseTo 1000
+> [B] POST /api/rooms/k25ro5pvx4/poker/actions {"handNo":1,"action":"call"}
+< 200 {"game":"poker","roomId":"k25ro5pvx4","name":"t_xcj501j7vt的房间","status":"playing","serverNow":"2026-12-01T09:22:47.677Z","ownerUsername":"t_xcj501j7vt","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":1,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcj501j7vt","isOwner":true,"chipBalance":1000, …(共 1678 字符，已截断)
+CHECK [PASS] B 跟注成功
+
+== 7 翻牌：3 张公共牌，B（非庄）先行动过牌；A 下注 100，B 跟注
+   handNo=1 street=flop board=["7d","9s","Jc"] pot=120 toAct=1 seats=[{"seat":0,"u":"t_xcj501j7vt","stack":940,"hb":60,"la":{"action":"raise","amount":60,"auto":null},"hole":null},{"seat":1,"u":"t_8ljj16392y","stack":940,"hb":60,"la":{"action":"call","amount":40,"auto":null},"hole":["Ks","Kh"]}]
+CHECK [PASS] 翻牌 3 张，底池 120，B 先行动
+> [B] POST /api/rooms/k25ro5pvx4/poker/actions {"handNo":1,"action":"check"}
+< 200 {"game":"poker","roomId":"k25ro5pvx4","name":"t_xcj501j7vt的房间","status":"playing","serverNow":"2026-12-01T09:22:47.682Z","ownerUsername":"t_xcj501j7vt","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":1,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcj501j7vt","isOwner":true,"chipBalance":1000, …(共 1630 字符，已截断)
+CHECK [PASS] B 过牌
+> [A] POST /api/rooms/k25ro5pvx4/poker/actions {"handNo":1,"action":"raise","amount":100}
+< 200 {"game":"poker","roomId":"k25ro5pvx4","name":"t_xcj501j7vt的房间","status":"playing","serverNow":"2026-12-01T09:22:47.688Z","ownerUsername":"t_xcj501j7vt","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcj501j7vt","isOwner":true,"chipBalance":1000," …(共 1701 字符，已截断)
+CHECK [PASS] A 下注 100
+> [B] POST /api/rooms/k25ro5pvx4/poker/actions {"handNo":1,"action":"call"}
+< 200 {"game":"poker","roomId":"k25ro5pvx4","name":"t_xcj501j7vt的房间","status":"playing","serverNow":"2026-12-01T09:22:47.693Z","ownerUsername":"t_xcj501j7vt","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":1,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcj501j7vt","isOwner":true,"chipBalance":1000, …(共 1879 字符，已截断)
+CHECK [PASS] B 跟注 100
+
+== 8 转牌：第 4 张，过牌—过牌
+CHECK [PASS] 转牌 1 张（共 4 张），底池 320
+> [B] POST /api/rooms/k25ro5pvx4/poker/actions {"handNo":1,"action":"check"}
+< 200 {"game":"poker","roomId":"k25ro5pvx4","name":"t_xcj501j7vt的房间","status":"playing","serverNow":"2026-12-01T09:22:47.699Z","ownerUsername":"t_xcj501j7vt","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":1,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcj501j7vt","isOwner":true,"chipBalance":1000, …(共 1830 字符，已截断)
+> [A] POST /api/rooms/k25ro5pvx4/poker/actions {"handNo":1,"action":"check"}
+< 200 {"game":"poker","roomId":"k25ro5pvx4","name":"t_xcj501j7vt的房间","status":"playing","serverNow":"2026-12-01T09:22:47.704Z","ownerUsername":"t_xcj501j7vt","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcj501j7vt","isOwner":true,"chipBalance":1000," …(共 1897 字符，已截断)
+CHECK [PASS] 转牌双方过牌
+
+== 9 河牌：第 5 张，B 下注 200，A 跟注，摊牌
+CHECK [PASS] 河牌 1 张（共 5 张）
+CHECK [PASS] 公共牌与指定牌序一致
+> [B] POST /api/rooms/k25ro5pvx4/poker/actions {"handNo":1,"action":"raise","amount":200}
+< 200 {"game":"poker","roomId":"k25ro5pvx4","name":"t_xcj501j7vt的房间","status":"playing","serverNow":"2026-12-01T09:22:47.709Z","ownerUsername":"t_xcj501j7vt","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":1,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcj501j7vt","isOwner":true,"chipBalance":1000, …(共 1967 字符，已截断)
+> [A] POST /api/rooms/k25ro5pvx4/poker/actions {"handNo":1,"action":"call"}
+< 200 {"game":"poker","roomId":"k25ro5pvx4","name":"t_xcj501j7vt的房间","status":"playing","serverNow":"2026-12-01T09:22:47.717Z","ownerUsername":"t_xcj501j7vt","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1360,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcj501j7vt","isOwner":true,"chipBalance":1360," …(共 2467 字符，已截断)
+CHECK [PASS] A 跟注 200
+   A 视角 lastHandResult: {"handNo":1,"pot":720,"showdown":true,"winners":[{"seat":0,"username":"t_xcj501j7vt","amount":720,"rank":"one-pair","bestCards":["As","Ah","7d","9s","Jc"]}],"revealed":[{"seat":0,"holeCards":["As","Ah"],"rank":"one-pair"},{"seat":1,"holeCards":["Ks","Kh"],"rank":"one-pair"}],"you":{"participated":true,"delta":360,"balanceBefore":1000,"balanceAfter":1360}}
+   B 视角 lastHandResult.you: {"participated":true,"delta":-360,"balanceBefore":1000,"balanceAfter":640}
+CHECK [PASS] [AC13] 底池 720，摊牌
+CHECK [PASS] [AC13] A 以一对赢得 720
+CHECK [PASS] [AC13] 摊牌两家底牌亮出
+CHECK [PASS] [AC13] A 本手 +360，余额 1000→1360
+CHECK [PASS] [AC13] B 本手 −360，余额 1000→640
+> [A] GET /api/me
+< 200 {"user":{"id":290,"username":"t_xcj501j7vt","xiangqiScore":1000,"chipBalance":1360},"currentRoom":{"roomId":"k25ro5pvx4","game":"poker","mode":"online","name":"t_xcj501j7vt的房间","status":"playing","activeGame":false,"reconnectDeadline":null,"url":"/poker/k25ro5pvx4"}}
+CHECK [PASS] [AC13] A /api/me 余额 1360
+> [B] GET /api/me
+< 200 {"user":{"id":291,"username":"t_8ljj16392y","xiangqiScore":1000,"chipBalance":640},"currentRoom":{"roomId":"k25ro5pvx4","game":"poker","mode":"online","name":"t_xcj501j7vt的房间","status":"playing","activeGame":false,"reconnectDeadline":null,"url":"/poker/k25ro5pvx4"}}
+CHECK [PASS] [AC13] B /api/me 余额 640
+
+== 10 第 2 手：庄家移到 B（小盲且翻牌前先行动）；公共牌 T J Q K A 顺子，双方打公共牌平分
+> [A] PUT /api/test/rooms/k25ro5pvx4/poker/next-deck {"cards":["2s","3d","4c","5h","8d","Ts","Jd","Qh","6c","Kc","7s","Ad"]}  (造数入口，带令牌头)
+< 204 
+CHECK [PASS] 指定第 2 手牌序 204
+   NOTE 预期：B 跟到 20、A 过牌，之后全部过牌；底池 40 平分各 20，余额不变 1360/640
+CHECK [PASS] 第 2 手庄家=小盲=B，B 翻牌前先行动
+> [B] POST /api/rooms/k25ro5pvx4/poker/actions {"handNo":2,"action":"call"}
+< 200 {"game":"poker","roomId":"k25ro5pvx4","name":"t_xcj501j7vt的房间","status":"playing","serverNow":"2026-12-01T09:22:52.910Z","ownerUsername":"t_xcj501j7vt","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":1,"chipBalance":640,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcj501j7vt","isOwner":true,"chipBalance":1360," …(共 2554 字符，已截断)
+CHECK [PASS] B 跟注（补到 20）
+> [A] POST /api/rooms/k25ro5pvx4/poker/actions {"handNo":2,"action":"check"}
+< 200 {"game":"poker","roomId":"k25ro5pvx4","name":"t_xcj501j7vt的房间","status":"playing","serverNow":"2026-12-01T09:22:52.916Z","ownerUsername":"t_xcj501j7vt","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1360,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcj501j7vt","isOwner":true,"chipBalance":1360," …(共 2740 字符，已截断)
+CHECK [PASS] A 过牌
+CHECK [PASS] flop：翻牌后非庄家 A 先行动
+> [A] POST /api/rooms/k25ro5pvx4/poker/actions {"handNo":2,"action":"check"}
+< 200 {"game":"poker","roomId":"k25ro5pvx4","name":"t_xcj501j7vt的房间","status":"playing","serverNow":"2026-12-01T09:22:52.923Z","ownerUsername":"t_xcj501j7vt","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1360,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcj501j7vt","isOwner":true,"chipBalance":1360," …(共 2689 字符，已截断)
+> [B] POST /api/rooms/k25ro5pvx4/poker/actions {"handNo":2,"action":"check"}
+< 200 {"game":"poker","roomId":"k25ro5pvx4","name":"t_xcj501j7vt的房间","status":"playing","serverNow":"2026-12-01T09:22:52.928Z","ownerUsername":"t_xcj501j7vt","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":1,"chipBalance":640,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcj501j7vt","isOwner":true,"chipBalance":1360," …(共 2758 字符，已截断)
+CHECK [PASS] turn：翻牌后非庄家 A 先行动
+> [A] POST /api/rooms/k25ro5pvx4/poker/actions {"handNo":2,"action":"check"}
+< 200 {"game":"poker","roomId":"k25ro5pvx4","name":"t_xcj501j7vt的房间","status":"playing","serverNow":"2026-12-01T09:22:52.935Z","ownerUsername":"t_xcj501j7vt","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1360,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcj501j7vt","isOwner":true,"chipBalance":1360," …(共 2819 字符，已截断)
+> [B] POST /api/rooms/k25ro5pvx4/poker/actions {"handNo":2,"action":"check"}
+< 200 {"game":"poker","roomId":"k25ro5pvx4","name":"t_xcj501j7vt的房间","status":"playing","serverNow":"2026-12-01T09:22:52.940Z","ownerUsername":"t_xcj501j7vt","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":1,"chipBalance":640,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcj501j7vt","isOwner":true,"chipBalance":1360," …(共 2886 字符，已截断)
+CHECK [PASS] river：翻牌后非庄家 A 先行动
+> [A] POST /api/rooms/k25ro5pvx4/poker/actions {"handNo":2,"action":"check"}
+< 200 {"game":"poker","roomId":"k25ro5pvx4","name":"t_xcj501j7vt的房间","status":"playing","serverNow":"2026-12-01T09:22:52.946Z","ownerUsername":"t_xcj501j7vt","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1360,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcj501j7vt","isOwner":true,"chipBalance":1360," …(共 2947 字符，已截断)
+> [B] POST /api/rooms/k25ro5pvx4/poker/actions {"handNo":2,"action":"check"}
+< 200 {"game":"poker","roomId":"k25ro5pvx4","name":"t_xcj501j7vt的房间","status":"playing","serverNow":"2026-12-01T09:22:52.954Z","ownerUsername":"t_xcj501j7vt","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":1,"chipBalance":640,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcj501j7vt","isOwner":true,"chipBalance":1360," …(共 3261 字符，已截断)
+   A 视角 lastHandResult: {"handNo":2,"pot":40,"showdown":true,"winners":[{"seat":0,"username":"t_xcj501j7vt","amount":20,"rank":"straight","bestCards":["Ts","Jd","Qh","Kc","Ad"]},{"seat":1,"username":"t_8ljj16392y","amount":20,"rank":"straight","bestCards":["Ts","Jd","Qh","Kc","Ad"]}],"revealed":[{"seat":0,"holeCards":["3d","5h"],"rank":"straight"},{"seat":1,"holeCards":["2s","4c"],"rank":"straight"}],"you":{"participated":true,"delta":0,"balanceBefore":1360,"balanceAfter":1360}}
+CHECK [PASS] [AC13] 两名赢家均为顺子，各得 20
+CHECK [PASS] [AC13] A 本手 ±0，余额 1360
+> [B] GET /api/me
+< 200 {"user":{"id":291,"username":"t_8ljj16392y","xiangqiScore":1000,"chipBalance":640},"currentRoom":{"roomId":"k25ro5pvx4","game":"poker","mode":"online","name":"t_xcj501j7vt的房间","status":"playing","activeGame":false,"reconnectDeadline":null,"url":"/poker/k25ro5pvx4"}}
+CHECK [PASS] [AC13] B 余额仍 640
+
+== 11 第 3 手：庄家回到 A（小盲 10），A 弃牌，B 直接赢 30，不亮牌
+   NOTE 预期：A 1360−10=1350，B 640+10=650
+CHECK [PASS] 第 3 手庄家=小盲=A
+> [A] POST /api/rooms/k25ro5pvx4/poker/actions {"handNo":3,"action":"fold"}
+< 200 {"game":"poker","roomId":"k25ro5pvx4","name":"t_xcj501j7vt的房间","status":"playing","serverNow":"2026-12-01T09:22:58.144Z","ownerUsername":"t_xcj501j7vt","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1350,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcj501j7vt","isOwner":true,"chipBalance":1350," …(共 3187 字符，已截断)
+CHECK [PASS] A 弃牌
+   B 视角 lastHandResult: {"handNo":3,"pot":30,"showdown":false,"winners":[{"seat":1,"username":"t_8ljj16392y","amount":30,"rank":null,"bestCards":null}],"revealed":[],"you":{"participated":true,"delta":10,"balanceBefore":640,"balanceAfter":650}}
+CHECK [PASS] [AC13] 只剩 B 未弃牌，直接赢底池 30，不亮牌
+CHECK [PASS] 弃牌的 A 底牌对 B 不可见
+> [A] GET /api/me
+< 200 {"user":{"id":290,"username":"t_xcj501j7vt","xiangqiScore":1000,"chipBalance":1350},"currentRoom":{"roomId":"k25ro5pvx4","game":"poker","mode":"online","name":"t_xcj501j7vt的房间","status":"playing","activeGame":false,"reconnectDeadline":null,"url":"/poker/k25ro5pvx4"}}
+CHECK [PASS] [AC13] A 余额 1350
+> [B] GET /api/me
+< 200 {"user":{"id":291,"username":"t_8ljj16392y","xiangqiScore":1000,"chipBalance":650},"currentRoom":{"roomId":"k25ro5pvx4","game":"poker","mode":"online","name":"t_xcj501j7vt的房间","status":"playing","activeGame":false,"reconnectDeadline":null,"url":"/poker/k25ro5pvx4"}}
+CHECK [PASS] [AC13] B 余额 650
+
+== 12 离开房间并清理
+> [B] POST /api/rooms/k25ro5pvx4/leave {}
+< 204 
+> [A] POST /api/rooms/k25ro5pvx4/leave {}
+< 204 
+
+== 清理：经造数入口 7 删除本次创建的测试账号
+> [A] DELETE /api/test/users/t_xcj501j7vt  (造数入口，带令牌头)
+< 204 
+> [B] DELETE /api/test/users/t_8ljj16392y  (造数入口，带令牌头)
+< 204 
+
+# 合计: CHECK PASS 52, FAIL 0

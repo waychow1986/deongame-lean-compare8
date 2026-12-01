@@ -1,0 +1,113 @@
+{
+  "game": "poker",
+  "roomId": "g169ngtwdj",
+  "name": "t_pakgpp7xiw的房间",
+  "status": "playing",
+  "serverNow": "2026-12-01T08:53:24.807Z",
+  "ownerUsername": "t_pakgpp7xiw",
+  "youAreOwner": true,
+  "blinds": {
+    "small": 10,
+    "big": 20
+  },
+  "handAllowance": 1000,
+  "actionSeconds": 30,
+  "you": {
+    "seat": 0,
+    "chipBalance": 1000,
+    "waitingForNextHand": false
+  },
+  "seats": [
+    {
+      "seat": 0,
+      "kind": "human",
+      "username": "t_pakgpp7xiw",
+      "isOwner": true,
+      "chipBalance": 1000,
+      "connected": true,
+      "reconnectDeadline": null,
+      "waitingForNextHand": false,
+      "inHand": true,
+      "folded": false,
+      "allIn": false,
+      "stack": 990,
+      "streetBet": 10,
+      "handBet": 10,
+      "lastAction": {
+        "action": "sb",
+        "amount": 10,
+        "auto": null
+      },
+      "holeCards": [
+        "As",
+        "Ah"
+      ]
+    },
+    {
+      "seat": 1,
+      "kind": "human",
+      "username": "t_pbwa81adx2",
+      "isOwner": false,
+      "chipBalance": 1000,
+      "connected": true,
+      "reconnectDeadline": null,
+      "waitingForNextHand": false,
+      "inHand": true,
+      "folded": false,
+      "allIn": false,
+      "stack": 980,
+      "streetBet": 20,
+      "handBet": 20,
+      "lastAction": {
+        "action": "bb",
+        "amount": 20,
+        "auto": null
+      },
+      "holeCards": null
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "hand": {
+    "handNo": 1,
+    "dealerSeat": 0,
+    "smallBlindSeat": 0,
+    "bigBlindSeat": 1,
+    "street": "preflop",
+    "board": [],
+    "pot": 30,
+    "currentBet": 20,
+    "toActSeat": 0,
+    "actionDeadline": "2026-12-01T08:53:54.698Z",
+    "yourOptions": {
+      "canFold": true,
+      "canCheck": false,
+      "callAmount": 10,
+      "canRaise": true,
+      "minRaiseTo": 40,
+      "maxRaiseTo": 1000,
+      "handRankName": "一对"
+    }
+  },
+  "lastHandResult": null,
+  "nextHandAt": null,
+  "log": [
+    {
+      "time": "2026-12-01T08:53:19.613Z",
+      "text": "t_pakgpp7xiw 创建了房间"
+    },
+    {
+      "time": "2026-12-01T08:53:22.697Z",
+      "text": "t_pbwa81adx2 加入了牌桌"
+    },
+    {
+      "time": "2026-12-01T08:53:24.698Z",
+      "text": "第 1 手开始，庄家 t_pakgpp7xiw"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+# AC1 注册 — 操作步骤与接口记录（重跑）
+# 环境: AIDH_SERVICE_WEB_URL (https://cand-a9960465e059.eastus2.cloudapp.azure.com)
+# 执行时间(UTC): 2026-12-01T09:20:13.915Z
+# 说明: 由仓库外的临时脚本经公开接口与可测性约定的造数入口执行；口令、Cookie 与造数令牌已省略。
+
+
+== 1 新用户名注册 → 201，不建立会话
+> [访客] POST /api/auth/register {"username":"t_8q75ik9bib","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":276,"username":"t_8q75ik9bib","xiangqiScore":1000,"chipBalance":1000}}
+CHECK [PASS] 新用户名注册返回 201 且返回该用户
+CHECK [PASS] 新账号积分 1000、筹码余额 1000
+> [访客] GET /api/me
+< 401 {"error":{"code":"UNAUTHENTICATED","message":"请先登录"}}
+CHECK [PASS] 注册后未建立会话（/api/me 401），需回登录页登录
+
+== 2 用新账号登录 → 200，/api/me 返回该用户
+> [访客] POST /api/auth/login {"username":"t_8q75ik9bib","password":"***"}
+< 200 {"user":{"id":276,"username":"t_8q75ik9bib","xiangqiScore":1000,"chipBalance":1000}}
+CHECK [PASS] 新账号可以登录
+> [访客] GET /api/me
+< 200 {"user":{"id":276,"username":"t_8q75ik9bib","xiangqiScore":1000,"chipBalance":1000},"currentRoom":null}
+CHECK [PASS] 登录后 /api/me 为该用户
+
+== 3 用已占用用户名注册（同名、仅大小写不同）→ 被拒
+> [访客2] POST /api/auth/register {"username":"t_8q75ik9bib","password":"***","confirmPassword":"***"}
+< 409 {"error":{"code":"USERNAME_TAKEN","message":"这个用户名已被占用","details":{"fields":{"username":"这个用户名已被占用"}}}}
+CHECK [PASS] 同名注册 409 USERNAME_TAKEN，提示“已被占用”
+> [访客2] POST /api/auth/register {"username":"T_8Q75IK9BIB","password":"***","confirmPassword":"***"}
+< 409 {"error":{"code":"USERNAME_TAKEN","message":"这个用户名已被占用","details":{"fields":{"username":"这个用户名已被占用"}}}}
+CHECK [PASS] 仅大小写不同的用户名注册同样 409（A-01）
+
+== 4 格式不符被拒（FR-002）
+> [访客2] POST /api/auth/register {"username":"ab","password":"***","confirmPassword":"***"}
+< 400 {"error":{"code":"VALIDATION_FAILED","message":"用户名为 3～16 个字符，只能用中文、英文字母、数字和下划线","details":{"fields":{"username":"用户名为 3～16 个字符，只能用中文、英文字母、数字和下划线"}}}}
+CHECK [PASS] username 不合格式被拒 400，fields.username 有说明
+> [访客2] POST /api/auth/register {"username":"t_xxxxxxxxxxxxxxx","password":"***","confirmPassword":"***"}
+< 400 {"error":{"code":"VALIDATION_FAILED","message":"用户名为 3～16 个字符，只能用中文、英文字母、数字和下划线","details":{"fields":{"username":"用户名为 3～16 个字符，只能用中文、英文字母、数字和下划线"}}}}
+CHECK [PASS] username 不合格式被拒 400，fields.username 有说明
+> [访客2] POST /api/auth/register {"username":"t_a-b!","password":"***","confirmPassword":"***"}
+< 400 {"error":{"code":"VALIDATION_FAILED","message":"用户名为 3～16 个字符，只能用中文、英文字母、数字和下划线","details":{"fields":{"username":"用户名为 3～16 个字符，只能用中文、英文字母、数字和下划线"}}}}
+CHECK [PASS] username 不合格式被拒 400，fields.username 有说明
+> [访客2] POST /api/auth/register {"username":"t_repyv16zwp","password":"***","confirmPassword":"***"}
+< 400 {"error":{"code":"VALIDATION_FAILED","message":"密码长度为 6～32 位","details":{"fields":{"password":"密码长度为 6～32 位"}}}}
+CHECK [PASS] password 不合格式被拒 400，fields.password 有说明
+> [访客2] POST /api/auth/register {"username":"t_rpfcm7ao28","password":"***","confirmPassword":"***"}
+< 400 {"error":{"code":"VALIDATION_FAILED","message":"密码长度为 6～32 位","details":{"fields":{"password":"密码长度为 6～32 位"}}}}
+CHECK [PASS] password 不合格式被拒 400，fields.password 有说明
+> [访客2] POST /api/auth/register {"username":"t_2xgw5s781a","password":"***","confirmPassword":"***"}
+< 400 {"error":{"code":"VALIDATION_FAILED","message":"两次输入的密码不一致","details":{"fields":{"confirmPassword":"两次输入的密码不一致"}}}}
+CHECK [PASS] confirmPassword 不合格式被拒 400，fields.confirmPassword 有说明
+> [访客2] POST /api/auth/login {"username":"T_8Q75IK9BIBzz","password":"***"}
+< 401 {"error":{"code":"INVALID_CREDENTIALS","message":"用户名或密码错误"}}
+
+== 清理：经造数入口 7 删除本次创建的测试账号
+
+# 合计: CHECK PASS 13, FAIL 0

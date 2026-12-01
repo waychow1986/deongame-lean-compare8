@@ -1,0 +1,157 @@
+{
+  "game": "poker",
+  "roomId": "iuuc6pzl8z",
+  "name": "t_xcno8jd36y的房间",
+  "status": "playing",
+  "serverNow": "2026-12-01T09:59:17.316Z",
+  "ownerUsername": "t_xcno8jd36y",
+  "youAreOwner": true,
+  "blinds": {
+    "small": 10,
+    "big": 20
+  },
+  "handAllowance": 1000,
+  "actionSeconds": 30,
+  "you": {
+    "seat": 0,
+    "chipBalance": 990,
+    "waitingForNextHand": false
+  },
+  "seats": [
+    {
+      "seat": 0,
+      "kind": "human",
+      "username": "t_xcno8jd36y",
+      "isOwner": true,
+      "chipBalance": 990,
+      "connected": true,
+      "reconnectDeadline": null,
+      "waitingForNextHand": false,
+      "inHand": true,
+      "folded": false,
+      "allIn": false,
+      "stack": 980,
+      "streetBet": 0,
+      "handBet": 20,
+      "lastAction": {
+        "action": "check",
+        "amount": null,
+        "auto": "timeout"
+      },
+      "holeCards": [
+        "Ad",
+        "2c"
+      ]
+    },
+    {
+      "seat": 1,
+      "kind": "human",
+      "username": "t_4r5mjdfg2e",
+      "isOwner": false,
+      "chipBalance": 1010,
+      "connected": true,
+      "reconnectDeadline": null,
+      "waitingForNextHand": false,
+      "inHand": true,
+      "folded": false,
+      "allIn": false,
+      "stack": 980,
+      "streetBet": 0,
+      "handBet": 20,
+      "lastAction": {
+        "action": "call",
+        "amount": 10,
+        "auto": null
+      },
+      "holeCards": null
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "hand": {
+    "handNo": 2,
+    "dealerSeat": 1,
+    "smallBlindSeat": 1,
+    "bigBlindSeat": 0,
+    "street": "flop",
+    "board": [
+      "Kd",
+      "6d",
+      "4s"
+    ],
+    "pot": 40,
+    "currentBet": 0,
+    "toActSeat": 0,
+    "actionDeadline": "2026-12-01T09:59:46.510Z",
+    "yourOptions": {
+      "canFold": true,
+      "canCheck": true,
+      "callAmount": 0,
+      "canRaise": true,
+      "minRaiseTo": 20,
+      "maxRaiseTo": 980,
+      "handRankName": "高牌"
+    }
+  },
+  "lastHandResult": {
+    "handNo": 1,
+    "pot": 30,
+    "showdown": false,
+    "winners": [
+      {
+        "seat": 1,
+        "username": "t_4r5mjdfg2e",
+        "amount": 30,
+        "rank": null,
+        "bestCards": null
+      }
+    ],
+    "revealed": [],
+    "you": {
+      "participated": true,
+      "delta": -10,
+      "balanceBefore": 1000,
+      "balanceAfter": 990
+    }
+  },
+  "nextHandAt": null,
+  "log": [
+    {
+      "time": "2026-12-01T09:59:05.328Z",
+      "text": "t_xcno8jd36y 创建了房间"
+    },
+    {
+      "time": "2026-12-01T09:59:05.333Z",
+      "text": "t_4r5mjdfg2e 加入了牌桌"
+    },
+    {
+      "time": "2026-12-01T09:59:06.599Z",
+      "text": "第 1 手开始，庄家 t_xcno8jd36y"
+    },
+    {
+      "time": "2026-12-01T09:59:11.344Z",
+      "text": "t_xcno8jd36y 超时，自动弃牌"
+    },
+    {
+      "time": "2026-12-01T09:59:11.348Z",
+      "text": "t_4r5mjdfg2e 赢得底池 30"
+    },
+    {
+      "time": "2026-12-01T09:59:16.349Z",
+      "text": "第 2 手开始，庄家 t_4r5mjdfg2e"
+    },
+    {
+      "time": "2026-12-01T09:59:16.497Z",
+      "text": "t_4r5mjdfg2e 跟注 10"
+    },
+    {
+      "time": "2026-12-01T09:59:16.510Z",
+      "text": "t_xcno8jd36y 超时，自动过牌"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+# AC3/steps-and-api.txt  candidate=25e73b746d5bbe706f3a14d3507c560703e0509d  base=https://cand-a9960465e059.eastus2.cloudapp.azure.com  started=2026-12-01T09:43:11.236Z
+# 口令、Cookie 与造数令牌均已省略
+t_fzswmcijqz POST /api/auth/register {"username":"t_fzswmcijqz","password":"***","confirmPassword":"***"} -> 201 {"user":{"id":400,"username":"t_fzswmcijqz","xiangqiScore":1000,"chipBalance":1000}}
+t_m694uozgo2 POST /api/auth/register {"username":"t_m694uozgo2","password":"***","confirmPassword":"***"} -> 201 {"user":{"id":401,"username":"t_m694uozgo2","xiangqiScore":1000,"chipBalance":1000}}
+t_442fql5u1f POST /api/auth/register {"username":"t_442fql5u1f","password":"***","confirmPassword":"***"} -> 201 {"user":{"id":402,"username":"t_442fql5u1f","xiangqiScore":1000,"chipBalance":1000}}
+t_nqgyqso1vg POST /api/auth/register {"username":"t_nqgyqso1vg","password":"***","confirmPassword":"***"} -> 201 {"user":{"id":403,"username":"t_nqgyqso1vg","xiangqiScore":1000,"chipBalance":1000}}
+SCREENSHOT 01-lobby-B-before.png (t_m694uozgo2)
+CHECK [PASS] 大厅有“中国象棋（盲棋）”“德州扑克”两个游戏卡
+t_nqgyqso1vg POST /api/rooms {"game":"poker"} -> 201 {"room":{"roomId":"9ntu3nq9uh","game":"poker","mode":"online","name":"t_nqgyqso1vg的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/poker/9ntu3nq9uh"}}
+t_442fql5u1f POST /api/xiangqi/ai-games  -> 201 {"room":{"roomId":"zon42pu5v8","game":"xiangqi","mode":"ai","name":"t_442fql5u1f的房间","status":"playing","activeGame":true,"reconnectDeadline":null,"url":"/xiangqi/zon42pu5v8"}}
+CHECK [PASS] B 不刷新页面，424 ms 内列表出现 A 的象棋房与 D 的德州房
+SCREENSHOT 02-lobby-B-realtime-list.png (t_m694uozgo2)
+table: 房间	游戏	房主	人数	状态	 | 操作 |  | t_nqgyqso1vg的房间	德州扑克	t_nqgyqso1vg	1 / 9	等待开始	加入 | t_fzswmcijqz的房间	中国象棋（盲棋）	t_fzswmcijqz 积分 1,000	1 / 2	等待对手	加入
+CHECK [PASS] 人机对局房不出现在列表
+t_m694uozgo2 GET /api/rooms?game=all&pageSize=50  -> 200 {"items":[{"roomId":"9ntu3nq9uh","name":"t_nqgyqso1vg的房间","game":"poker","owner":{"username":"t_nqgyqso1vg","xiangqiScore":null},"seats":{"taken":1,"max":9,"bots":0},"status":"waiting","joinNote":null,"createdAt":"2026-12-01T09:43:14.326Z"},{"roomId":"l8xtuela45","name":"t_fzswmcijqz的房间","game":"xiangqi","owner":{"username":"t_fzswmcijqz","xiangqiScore":1000},"seats":{"taken":1,"max":2,"bots":0},"status":"waiting","joinNote":null,"createdAt":"2026-12-01T09:43:14.298Z"}],"page":1,"pageSize":50,"total":2}
+CHECK [PASS] 接口 items 含象棋房、德州房，不含人机房
+CHECK [PASS] 象棋房带房主积分
+CHECK [PASS] 页签“中国象棋（盲棋）”只列象棋房
+SCREENSHOT 03-tab-xiangqi.png (t_m694uozgo2)
+CHECK [PASS] 页签“德州扑克”只列德州房
+SCREENSHOT 04-tab-poker.png (t_m694uozgo2)
+t_0bccjfd1is POST /api/auth/register {"username":"t_0bccjfd1is","password":"***","confirmPassword":"***"} -> 201 {"user":{"id":404,"username":"t_0bccjfd1is","xiangqiScore":1000,"chipBalance":1000}}
+t_0bccjfd1is POST /api/auth/login {"username":"t_0bccjfd1is","password":"***"} -> 200 {"user":{"id":404,"username":"t_0bccjfd1is","xiangqiScore":1000,"chipBalance":1000}}
+t_0bccjfd1is POST /api/rooms/l8xtuela45/join  -> 200 {"room":{"roomId":"l8xtuela45","game":"xiangqi","mode":"online","name":"t_fzswmcijqz的房间","status":"playing","activeGame":true,"reconnectDeadline":null,"url":"/xiangqi/l8xtuela45"}}
+CHECK [PASS] 象棋房满两人后从 B 的列表消失（不刷新）
+SCREENSHOT 05-xq-full-gone.png (t_m694uozgo2)
+# TOTAL PASS 8 FAIL 0  ended=2026-12-01T09:43:17.542Z

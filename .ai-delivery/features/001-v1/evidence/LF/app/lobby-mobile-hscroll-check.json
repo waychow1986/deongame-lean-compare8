@@ -1,0 +1,19 @@
+{
+  "time": "2026-12-01T09:16:53.566Z",
+  "viewport": "390x844 isMobile",
+  "vw": 598,
+  "sw": 598,
+  "bodySW": 390,
+  "wide": [
+    "TABLE.",
+    "THEAD.",
+    "TR.",
+    "TH.",
+    "TBODY.",
+    "TR.",
+    "TD.",
+    "BUTTON.btn primary"
+  ],
+  "scrollXAfterHorizontalWheel600": 0,
+  "scrollXAfterScriptScrollTo10000": 0
+}

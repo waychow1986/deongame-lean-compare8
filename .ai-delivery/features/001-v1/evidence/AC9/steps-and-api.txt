@@ -1,0 +1,68 @@
+# AC9 过河 — 操作步骤与接口记录（重跑）
+# 环境: AIDH_SERVICE_WEB_URL (https://cand-a9960465e059.eastus2.cloudapp.azure.com)
+# 执行时间(UTC): 2026-12-01T09:24:21.712Z
+# 说明: 由仓库外的临时脚本经公开接口与可测性约定的造数入口执行；口令、Cookie 与造数令牌已省略。
+
+> [A] POST /api/auth/register {"username":"t_ya8qlnm3wm","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":339,"username":"t_ya8qlnm3wm","xiangqiScore":1000,"chipBalance":1000}}
+> [A] POST /api/auth/login {"username":"t_ya8qlnm3wm","password":"***"}
+< 200 {"user":{"id":339,"username":"t_ya8qlnm3wm","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE A = t_ya8qlnm3wm
+> [B] POST /api/auth/register {"username":"t_7tuzy1ab17","password":"***","confirmPassword":"***"}
+< 201 {"user":{"id":340,"username":"t_7tuzy1ab17","xiangqiScore":1000,"chipBalance":1000}}
+> [B] POST /api/auth/login {"username":"t_7tuzy1ab17","password":"***"}
+< 200 {"user":{"id":340,"username":"t_7tuzy1ab17","xiangqiScore":1000,"chipBalance":1000}}
+   NOTE B = t_7tuzy1ab17
+
+== A 建象棋房，B 加入（自动开局）
+> [A] POST /api/rooms {"game":"xiangqi"}
+< 201 {"room":{"roomId":"zqrevgs20h","game":"xiangqi","mode":"online","name":"t_ya8qlnm3wm的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/xiangqi/zqrevgs20h"}}
+> [B] POST /api/rooms/zqrevgs20h/join {}
+< 200 {"room":{"roomId":"zqrevgs20h","game":"xiangqi","mode":"online","name":"t_ya8qlnm3wm的房间","status":"playing","activeGame":true,"reconnectDeadline":null,"url":"/xiangqi/zqrevgs20h"}}
+
+== 1 布置：红相 c4、红仕 d1/g7（已在对岸）、黑象 g5、黑士 d5、黑卒 d7（明）、红兵暗子 e3
+> [A] PUT /api/test/rooms/zqrevgs20h/xiangqi/position {"turn":"red","pieces":[{"square":"e0","side":"red","type":"king","hidden":false},{"square":"e9","side":"black","type":"king","hidden":false},{"square":"c4","side":"red","type":"elephant","hidden":false},{"square":"d1","side":"red","type":"advisor","hidden":false},{"square":"g7","side":"red","type": …(共 571 字符，已截断)  (造数入口，带令牌头)
+< 200 {"game":"xiangqi","roomId":"zqrevgs20h","name":"t_ya8qlnm3wm的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:24:22.000Z","you":{"side":"red"},"players":{"red":{"username":"t_ya8qlnm3wm","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"username" …(共 1458 字符，已截断)
+CHECK [PASS] 红相 c4 的可走点含过河的 a6（e6 因 d5 塞相眼不在其中）：["e2","a6","a2"]
+CHECK [PASS] 对岸的红仕 g7 可走：["h8","h6","f8","f6"]
+> [A] POST /api/rooms/zqrevgs20h/xiangqi/moves {"from":"c4","to":"a6","moveNumber":0}
+< 200 {"game":"xiangqi","roomId":"zqrevgs20h","name":"t_ya8qlnm3wm的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:24:22.010Z","you":{"side":"red"},"players":{"red":{"username":"t_ya8qlnm3 …(共 1572 字符，已截断)
+CHECK [PASS] 红相过河 c4→a6 成功
+> [B] POST /api/rooms/zqrevgs20h/xiangqi/moves {"from":"g5","to":"i3","moveNumber":1}
+< 200 {"game":"xiangqi","roomId":"zqrevgs20h","name":"t_ya8qlnm3wm的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:24:22.017Z","you":{"side":"black"},"players":{"red":{"username":"t_ya8qln …(共 1686 字符，已截断)
+CHECK [PASS] 黑象过河 g5→i3 成功
+> [A] POST /api/rooms/zqrevgs20h/xiangqi/moves {"from":"a6","to":"c8","moveNumber":2}
+< 200 {"game":"xiangqi","roomId":"zqrevgs20h","name":"t_ya8qlnm3wm的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:24:22.023Z","you":{"side":"red"},"players":{"red":{"username":"t_ya8qlnm3 …(共 1794 字符，已截断)
+CHECK [PASS] 红相在对岸走田 a6→c8 成功
+> [B] POST /api/rooms/zqrevgs20h/xiangqi/moves {"from":"d5","to":"e4","moveNumber":3}
+< 200 {"game":"xiangqi","roomId":"zqrevgs20h","name":"t_ya8qlnm3wm的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:24:22.029Z","you":{"side":"black"},"players":{"red":{"username":"t_ya8qln …(共 1906 字符，已截断)
+CHECK [PASS] 黑士过河离开九宫 d5→e4 成功
+> [A] POST /api/rooms/zqrevgs20h/xiangqi/moves {"from":"d1","to":"c2","moveNumber":4}
+< 200 {"game":"xiangqi","roomId":"zqrevgs20h","name":"t_ya8qlnm3wm的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:24:22.035Z","you":{"side":"red"},"players":{"red":{"username":"t_ya8qlnm3 …(共 2013 字符，已截断)
+CHECK [PASS] 红仕离开九宫 d1→c2 成功
+> [B] POST /api/rooms/zqrevgs20h/xiangqi/moves {"from":"e4","to":"f3","moveNumber":5}
+< 200 {"game":"xiangqi","roomId":"zqrevgs20h","name":"t_ya8qlnm3wm的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:24:22.041Z","you":{"side":"black"},"players":{"red":{"username":"t_ya8qln …(共 2126 字符，已截断)
+CHECK [PASS] 黑士在对岸走 e4→f3 成功
+> [A] POST /api/rooms/zqrevgs20h/xiangqi/moves {"from":"g7","to":"h8","moveNumber":6}
+< 200 {"game":"xiangqi","roomId":"zqrevgs20h","name":"t_ya8qlnm3wm的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:24:22.046Z","you":{"side":"red"},"players":{"red":{"username":"t_ya8qlnm3 …(共 2233 字符，已截断)
+CHECK [PASS] 红仕在对岸走 g7→h8 成功
+> [B] POST /api/rooms/zqrevgs20h/xiangqi/moves {"from":"i3","to":"g1","moveNumber":7}
+< 200 {"game":"xiangqi","roomId":"zqrevgs20h","name":"t_ya8qlnm3wm的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:24:22.051Z","you":{"side":"black"},"players":{"red":{"username":"t_ya8qln …(共 2348 字符，已截断)
+CHECK [PASS] 黑象深入红方底线 i3→g1 成功
+> [A] POST /api/rooms/zqrevgs20h/xiangqi/moves {"from":"c8","to":"e6","moveNumber":8}
+< 422 {"error":{"code":"ILLEGAL_MOVE","message":"相走田字，且不能塞相眼","details":{"reason":"PIECE_PATTERN"}}}
+CHECK [PASS] 塞相眼 c8→e6（d7 有子）被拒 PIECE_PATTERN
+> [A] POST /api/rooms/zqrevgs20h/xiangqi/moves {"from":"c8","to":"a6","moveNumber":8}
+< 200 {"game":"xiangqi","roomId":"zqrevgs20h","name":"t_ya8qlnm3wm的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:24:22.062Z","you":{"side":"red"},"players":{"red":{"username":"t_ya8qlnm3 …(共 2456 字符，已截断)
+CHECK [PASS] 红相 c8→a6 成功
+CHECK [PASS] 黑方视角：对岸/九宫外的士、象都在
+> [B] GET /api/rooms/zqrevgs20h/state
+< 200 {"game":"xiangqi","roomId":"zqrevgs20h","name":"t_ya8qlnm3wm的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:24:22.067Z","you":{"side":"black"},"players":{"red":{"username":"t_ya8qlnm3wm","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"username":"t_7tuzy1ab17","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null}},"gameNo":1,"board":[{"square":"e0","side":"red","hidden":false,"positionType":null,"type":"king"},{"square":"g1","side":"black","hidden":false,"positionType":null,"type":"elephant"},{"square":"c2","side":"red","hidden":false,"positionType":null,"type":"advisor"},{"square":"e3","side":"red","hidden":true,"positionType":"pawn","type":null},{"square":"f3","side":"black","hidden":false,"positionType":null,"type":"advisor"},{"square":"a6","side":"red","hidden":false,"positionType":null,"type":"elephant"},{"square":"d7","side":"black","hidden":false,"positionType":null,"type":"pawn"},{"square":"h8","side":"red","hidden":false,"positionType":null,"type":"advisor"},{"square":"e9","side":"black","hidden":false,"positionType":null,"type":"king"}],"turn":"black","moveNumber":9,"turnDeadline":"2026-12-01T09:25:22.062Z","inCheck":null,"legalMoves":{"g1":["i3","e3"],"f3":["g4","g2","e4","e2"],"d7":["d6"],"e9":["f9","d9","e8"]},"lastMove":{"n":9,"side":"red","from":"c8","to":"a6","movedAs":"elephant","revealed":null,"captured":null,"check":false},"moves":[{"n":9,"side":"red","from":"c8","to":"a6","movedAs":"elephant","revealed":null,"captured":null,"check":false},{"n":8,"side":"black","from":"i3","to":"g1","movedAs":"elephant","revealed":null,"captured":null,"check":false},{"n":7,"side":"red","from":"g7","to":"h8","movedAs":"advisor","revealed":null,"captured":null,"check":false},{"n":6,"side":"black","from":"e4","to":"f3","movedAs":"advisor","revealed":null,"captured":null,"check":false},{"n":5,"side":"red","from":"d1","to":"c2","movedAs":"advisor","revealed":null,"captured":null,"check":false},{"n":4,"side":"black","from":"d5","to":"e4","movedAs":"advisor","revealed":null,"captured":null,"check":false},{"n":3,"side":"red","from":"a6","to":"c8","movedAs":"elephant","revealed":null,"captured":null,"check":false},{"n":2,"side":"black","from":"g5","to":"i3","movedAs":"elephant","revealed":null,"captured":null,"check":false},{"n":1,"side":"red","from":"c4","to":"a6","movedAs":"elephant","revealed":null,"captured":null,"check":false}],"captured":{"red":[],"black":[]},"result":null,"rema …(共 2533 字符，已截断)
+
+== 清理：经造数入口 7 删除本次创建的测试账号
+> [A] DELETE /api/test/users/t_ya8qlnm3wm  (造数入口，带令牌头)
+< 204 
+> [B] DELETE /api/test/users/t_7tuzy1ab17  (造数入口，带令牌头)
+< 204 
+
+# 合计: CHECK PASS 13, FAIL 0

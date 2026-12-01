@@ -1,0 +1,20 @@
+# AC13/steps-and-api.txt  candidate=25e73b746d5bbe706f3a14d3507c560703e0509d  base=https://cand-a9960465e059.eastus2.cloudapp.azure.com  started=2026-12-01T09:54:00.629Z
+# 口令、Cookie 与造数令牌均已省略
+h1 result A view: {"handNo":1,"pot":720,"showdown":true,"winners":[{"seat":0,"username":"t_9aflqqzk78","amount":720,"rank":"one-pair","bestCards":["As","Ah","7d","9s","Jc"]}],"revealed":[{"seat":0,"holeCards":["As","Ah"],"rank":"one-pair"},{"seat":1,"holeCards":["Ks","Kh"],"rank":"one-pair"}],"you":{"participated":true,"delta":360,"balanceBefore":1000,"balanceAfter":1360}}
+CHECK [PASS] [AC13] 第 1 手摊牌：底池 720（推算 360×2），A 一对 A 胜 B 一对 K，赢 720
+CHECK [PASS] [AC13] 摊牌时两家底牌对所有人亮出
+CHECK [PASS] [AC13] A 本手 +360 → 1360，B −360 → 640
+CHECK [PASS] [AC13] /api/me 余额 1360/640
+A panel: t_9aflqqzk78 以一对赢得底池 720 / 你本手 +360，筹码余额 1,000 → 1,360 / 5 秒后自动开始下一手
+B panel: t_9aflqqzk78 以一对赢得底池 720 / 你本手 −360，筹码余额 1,000 → 640 / 5 秒后自动开始下一手
+CHECK [PASS] [AC13] 结算面板显示赢家、底池、“你本手 ±X，筹码余额 A → B”
+SCREENSHOT 02-h1-showdown-B.png
+h2 result: {"handNo":2,"pot":40,"showdown":true,"winners":[{"seat":0,"username":"t_9aflqqzk78","amount":20,"rank":"straight","bestCards":["Ts","Jh","Qd","Kc","Ad"]},{"seat":1,"username":"t_0r4um635o6","amount":20,"rank":"straight","bestCards":["Ts","Jh","Qd","Kc","Ad"]}],"revealed":[{"seat":0,"holeCards":["2h","3s"],"rank":"straight"},{"seat":1,"holeCards":["2c","3d"],"rank":"straight"}],"you":{"participated":true,"delta":0,"balanceBefore":1360,"balanceAfter":1360}}
+CHECK [PASS] [AC13] 第 2 手公共牌 T J Q K A 顺子，双方平分底池 40 各 20，本手 ±0
+CHECK [PASS] [AC13] 余额不变 1360/640
+SCREENSHOT 03-h2-split-A.png
+h3 result: {"handNo":3,"pot":30,"showdown":false,"winners":[{"seat":1,"username":"t_0r4um635o6","amount":30,"rank":null,"bestCards":null}],"revealed":[],"you":{"participated":true,"delta":10,"balanceBefore":640,"balanceAfter":650}}
+CHECK [PASS] [AC13] 第 3 手 A 弃牌：B 直接赢底池 30，不亮牌，B 本手 +10
+CHECK [PASS] [AC13] /api/me 1350/650（推算 1350/650）
+SCREENSHOT 04-h3-fold-win-B.png
+# TOTAL PASS 9 FAIL 0  ended=2026-12-01T09:54:22.787Z
