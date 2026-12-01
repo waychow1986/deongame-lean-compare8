@@ -1,0 +1,32 @@
+# AC2/steps-and-api.txt  candidate=25e73b746d5bbe706f3a14d3507c560703e0509d  base=https://cand-a9960465e059.eastus2.cloudapp.azure.com  started=2026-12-01T09:42:55.880Z
+# 口令、Cookie 与造数令牌均已省略
+t_nr0ats1yaj POST /api/auth/register {"username":"t_nr0ats1yaj","password":"***","confirmPassword":"***"} -> 201 {"user":{"id":395,"username":"t_nr0ats1yaj","xiangqiScore":1000,"chipBalance":1000}}
+CHECK [PASS] 未登录访问 /lobby -> https://cand-a9960465e059.eastus2.cloudapp.azure.com/login?notice=auth-required 提示“请先登录”
+SCREENSHOT 01-unauth-lobby-redirect.png (t_nr0ats1yaj)
+CHECK [PASS] 未登录访问 /xiangqi/abc -> https://cand-a9960465e059.eastus2.cloudapp.azure.com/login?notice=auth-required 提示“请先登录”
+CHECK [PASS] 未登录访问 /poker/abc -> https://cand-a9960465e059.eastus2.cloudapp.azure.com/login?notice=auth-required 提示“请先登录”
+t_nr0ats1yaj GET /api/me  -> 401 {"error":{"code":"UNAUTHENTICATED","message":"请先登录"}}
+CHECK [PASS] 未登录 /api/me 401
+t_nr0ats1yaj GET /api/rooms  -> 401 {"error":{"code":"UNAUTHENTICATED","message":"请先登录"}}
+CHECK [PASS] 未登录 /api/rooms 401
+CHECK [PASS] 未填写时提示两项都要填
+SCREENSHOT 02-empty-submit.png (t_nr0ats1yaj)
+CHECK [PASS] 密码错误：提示“用户名或密码错误”，停在登录页
+SCREENSHOT 03-wrong-password.png (t_nr0ats1yaj)
+CHECK [PASS] 用户不存在：同一提示
+SCREENSHOT 04-no-such-user.png (t_nr0ats1yaj)
+t_nr0ats1yaj POST /api/auth/login {"username":"t_nr0ats1yaj","password":"***"} -> 401 {"error":{"code":"INVALID_CREDENTIALS","message":"用户名或密码错误"}}
+CHECK [PASS] 接口错误密码 401
+CHECK [PASS] 密码框为 password 类型
+CHECK [PASS] 正确登录进入大厅
+SCREENSHOT 05-lobby-logged-in.png (t_nr0ats1yaj)
+SCREENSHOT 06-logout-confirm.png (t_nr0ats1yaj)
+CHECK [PASS] 退出确认框点“取消”仍在大厅
+CHECK [PASS] 退出后到 https://cand-a9960465e059.eastus2.cloudapp.azure.com/login?notice=logged-out 提示已退出登录
+SCREENSHOT 07-after-logout.png (t_nr0ats1yaj)
+CHECK [PASS] 退出后访问大厅被带到登录页
+SCREENSHOT 08-lobby-after-logout-redirect.png (t_nr0ats1yaj)
+t_nr0ats1yaj GET /api/me  -> 401 {"error":{"code":"UNAUTHENTICATED","message":"请先登录"}}
+CHECK [PASS] 退出后 /api/me 401
+CHECK [PASS] 旧会话 Cookie 调 /api/me 返回 401
+# TOTAL PASS 16 FAIL 0  ended=2026-12-01T09:43:03.520Z

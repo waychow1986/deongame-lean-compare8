@@ -1,0 +1,105 @@
+{
+  "game": "poker",
+  "roomId": "l5obj4s0xg",
+  "name": "t_9aflqqzk78的房间",
+  "status": "playing",
+  "serverNow": "2026-12-01T09:54:07.075Z",
+  "ownerUsername": "t_9aflqqzk78",
+  "youAreOwner": false,
+  "blinds": {
+    "small": 10,
+    "big": 20
+  },
+  "handAllowance": 1000,
+  "actionSeconds": 30,
+  "you": {
+    "seat": 1,
+    "chipBalance": 1000,
+    "waitingForNextHand": false
+  },
+  "seats": [
+    {
+      "seat": 0,
+      "kind": "human",
+      "username": "t_9aflqqzk78",
+      "isOwner": true,
+      "chipBalance": 1000,
+      "connected": true,
+      "reconnectDeadline": null,
+      "waitingForNextHand": false,
+      "inHand": true,
+      "folded": false,
+      "allIn": false,
+      "stack": 990,
+      "streetBet": 10,
+      "handBet": 10,
+      "lastAction": {
+        "action": "sb",
+        "amount": 10,
+        "auto": null
+      },
+      "holeCards": null
+    },
+    {
+      "seat": 1,
+      "kind": "human",
+      "username": "t_0r4um635o6",
+      "isOwner": false,
+      "chipBalance": 1000,
+      "connected": true,
+      "reconnectDeadline": null,
+      "waitingForNextHand": false,
+      "inHand": true,
+      "folded": false,
+      "allIn": false,
+      "stack": 980,
+      "streetBet": 20,
+      "handBet": 20,
+      "lastAction": {
+        "action": "bb",
+        "amount": 20,
+        "auto": null
+      },
+      "holeCards": [
+        "Ks",
+        "Kh"
+      ]
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "hand": {
+    "handNo": 1,
+    "dealerSeat": 0,
+    "smallBlindSeat": 0,
+    "bigBlindSeat": 1,
+    "street": "preflop",
+    "board": [],
+    "pot": 30,
+    "currentBet": 20,
+    "toActSeat": 0,
+    "actionDeadline": "2026-12-01T09:54:35.568Z",
+    "yourOptions": null
+  },
+  "lastHandResult": null,
+  "nextHandAt": null,
+  "log": [
+    {
+      "time": "2026-12-01T09:54:01.468Z",
+      "text": "t_9aflqqzk78 创建了房间"
+    },
+    {
+      "time": "2026-12-01T09:54:02.751Z",
+      "text": "t_0r4um635o6 加入了牌桌"
+    },
+    {
+      "time": "2026-12-01T09:54:05.568Z",
+      "text": "第 1 手开始，庄家 t_9aflqqzk78"
+    }
+  ]
+}

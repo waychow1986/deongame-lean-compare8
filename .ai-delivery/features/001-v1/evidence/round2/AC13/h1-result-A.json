@@ -1,0 +1,44 @@
+{
+  "handNo": 1,
+  "pot": 720,
+  "showdown": true,
+  "winners": [
+    {
+      "seat": 0,
+      "username": "t_9aflqqzk78",
+      "amount": 720,
+      "rank": "one-pair",
+      "bestCards": [
+        "As",
+        "Ah",
+        "7d",
+        "9s",
+        "Jc"
+      ]
+    }
+  ],
+  "revealed": [
+    {
+      "seat": 0,
+      "holeCards": [
+        "As",
+        "Ah"
+      ],
+      "rank": "one-pair"
+    },
+    {
+      "seat": 1,
+      "holeCards": [
+        "Ks",
+        "Kh"
+      ],
+      "rank": "one-pair"
+    }
+  ],
+  "you": {
+    "participated": true,
+    "delta": 360,
+    "balanceBefore": 1000,
+    "balanceAfter": 1360
+  }
+}

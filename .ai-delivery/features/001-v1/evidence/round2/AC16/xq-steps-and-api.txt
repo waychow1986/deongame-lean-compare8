@@ -1,0 +1,26 @@
+# AC16/xq-steps-and-api.txt  candidate=25e73b746d5bbe706f3a14d3507c560703e0509d  base=https://cand-a9960465e059.eastus2.cloudapp.azure.com  started=2026-12-01T09:51:18.337Z
+# 口令、Cookie 与造数令牌均已省略
+t_iym9e1pl5t POST /api/auth/register {"username":"t_iym9e1pl5t","password":"***","confirmPassword":"***"} -> 201 {"user":{"id":438,"username":"t_iym9e1pl5t","xiangqiScore":1000,"chipBalance":1000}}
+t_e4sv7iqhzq POST /api/auth/register {"username":"t_e4sv7iqhzq","password":"***","confirmPassword":"***"} -> 201 {"user":{"id":439,"username":"t_e4sv7iqhzq","xiangqiScore":1000,"chipBalance":1000}}
+t_iym9e1pl5t POST /api/rooms {"game":"xiangqi"} -> 201 {"room":{"roomId":"x3he0ik9qw","game":"xiangqi","mode":"online","name":"t_iym9e1pl5t的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/xiangqi/x3he0ik9qw"}}
+t_e4sv7iqhzq POST /api/rooms/x3he0ik9qw/join  -> 200 {"room":{"roomId":"x3he0ik9qw","game":"xiangqi","mode":"online","name":"t_iym9e1pl5t的房间","status":"playing","activeGame":true,"reconnectDeadline":null,"url":"/xiangqi/x3he0ik9qw"}}
+turnDeadline-serverNow=58.438s
+CHECK [PASS] 开局红方本步剩余 58.4 秒（≤60）
+red bar 0:59 -> 0:56; black page shows red 0:56
+CHECK [PASS] 红方信息条实时倒数，黑方页面同步显示
+SCREENSHOT 01-xq-countdown.png (t_iym9e1pl5t)
+t_iym9e1pl5t POST /api/rooms/x3he0ik9qw/xiangqi/moves {"from":"a3","to":"a4","moveNumber":0} -> 200 {"game":"xiangqi","roomId":"x3he0ik9qw","name":"t_iym9e1pl5t的房间","mode":"online","status":"playing","serverNow":"2026-12-01T09:51:23.816Z","you":{"side":"red"},"players":{"red":{"username":"t_iym9e1pl5t","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null},"black":{"username":"t_e4sv7iqhzq","isBot":false,"xiangqiScore":1000,"connected":true,"reconnectDeadline":null}},"gameNo":1,"board":[{"square":"a0","side":"red","hidden":true,"positionType":"rook","type":null},{"square":"b0","side":"red","hidden":true,"positionType":"horse","type":null},{"square":"c0","side":"red","hi…
+CHECK [PASS] 红走一步后黑方剩余重置为 60.0 秒
+[造数] POST /api/test/rooms/x3he0ik9qw/fast-forward {"seconds":57} -> 200 {"deadlines":{"turn":"2026-12-01T09:51:26.815Z","reconnect":{},"nextHand":null}}
+CHECK [PASS] 快进 57 秒后仍 playing，黑方剩 2.4 秒
+SCREENSHOT 02-xq-black-few-seconds-left.png (t_e4sv7iqhzq)
+[造数] POST /api/test/rooms/x3he0ik9qw/fast-forward {"seconds":5} -> 200 {"deadlines":{"turn":"2026-12-01T09:51:21.815Z","reconnect":{},"nextHand":null}}
+result {"winner":"red","reason":"timeout","scored":true,"scores":{"red":{"before":1000,"after":1010,"delta":10},"black":{"before":1000,"after":990,"delta":-10}}}
+CHECK [PASS] 再快进 5 秒：timeout，黑方负，计分
+B: 你输了 / 你在 60 秒内没有走棋，超时判负。 / 象棋积分 1,000 → 990 （-10） / 两人都点“再来一局”就开始新一局，红黑互换；任一方离开，房间关闭。 / 离开房间 / 再来一局
+A: 你赢了 / t_e4sv7iqhzq在 60 秒内没有走棋，超时判负。 / 象棋积分 1,000 → 1,010 （+10） / 两人都点“再来一局”就开始新一局，红黑互换；任一方离开，房间关闭。 / 离开房间 / 再来一局
+CHECK [PASS] 双方弹窗：黑“你输了 / 超时判负 / 1,000 → 990”，红“你赢了 / 1,010”
+SCREENSHOT 03-xq-timeout-loser.png (t_e4sv7iqhzq)
+SCREENSHOT 04-xq-timeout-winner.png (t_iym9e1pl5t)
+CHECK [PASS] 接口积分 1010/990
+# TOTAL PASS 7 FAIL 0  ended=2026-12-01T09:51:26.131Z

@@ -1,0 +1,28 @@
+# AC16/pk-steps-and-api.txt  candidate=25e73b746d5bbe706f3a14d3507c560703e0509d  base=https://cand-a9960465e059.eastus2.cloudapp.azure.com  started=2026-12-01T09:59:04.676Z
+# 口令、Cookie 与造数令牌均已省略
+t_xcno8jd36y POST /api/auth/register {"username":"t_xcno8jd36y","password":"***","confirmPassword":"***"} -> 201 {"user":{"id":457,"username":"t_xcno8jd36y","xiangqiScore":1000,"chipBalance":1000}}
+t_4r5mjdfg2e POST /api/auth/register {"username":"t_4r5mjdfg2e","password":"***","confirmPassword":"***"} -> 201 {"user":{"id":458,"username":"t_4r5mjdfg2e","xiangqiScore":1000,"chipBalance":1000}}
+t_xcno8jd36y POST /api/rooms {"game":"poker"} -> 201 {"room":{"roomId":"iuuc6pzl8z","game":"poker","mode":"online","name":"t_xcno8jd36y的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/poker/iuuc6pzl8z"}}
+t_4r5mjdfg2e POST /api/rooms/iuuc6pzl8z/join  -> 200 {"room":{"roomId":"iuuc6pzl8z","game":"poker","mode":"online","name":"t_xcno8jd36y的房间","status":"waiting","activeGame":false,"reconnectDeadline":null,"url":"/poker/iuuc6pzl8z"}}
+t_xcno8jd36y POST /api/rooms/iuuc6pzl8z/poker/start  -> 200 {"game":"poker","roomId":"iuuc6pzl8z","name":"t_xcno8jd36y的房间","status":"playing","serverNow":"2026-12-01T09:59:06.599Z","ownerUsername":"t_xcno8jd36y","youAreOwner":true,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":0,"chipBalance":1000,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcno8jd36y","isOwner":true,"chipBalance":1000,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":990,"streetBet":10,"handBet":10,"lastAction":{"action":"sb","amount":10,"auto":nu…
+CHECK [PASS] 小盲 A 面对大盲不能过牌，行动剩余 28.5 秒（≤30）
+action-seconds 29 -> 27
+CHECK [PASS] 操作栏剩余秒数实时倒数
+SCREENSHOT 05-pk-action-countdown.png (t_xcno8jd36y)
+[造数] POST /api/test/rooms/iuuc6pzl8z/fast-forward {"seconds":25} -> 200 {"deadlines":{"turn":"2026-12-01T09:59:11.599Z","reconnect":{},"nextHand":null}}
+CHECK [PASS] 快进 25 秒后仍轮到 A，剩 0.3 秒
+[造数] POST /api/test/rooms/iuuc6pzl8z/fast-forward {"seconds":5} -> 200 {"deadlines":{"turn":"2026-12-01T09:59:06.599Z","reconnect":{},"nextHand":null}}
+h1 result {"handNo":1,"pot":30,"showdown":false,"winners":[{"seat":1,"username":"t_4r5mjdfg2e","amount":30,"rank":null,"bestCards":null}],"revealed":[],"you":{"participated":true,"delta":10,"balanceBefore":1000,"balanceAfter":1010}} A lastAction {"action":"fold","amount":null,"auto":"timeout"}
+CHECK [PASS] 再快进 5 秒：A 不能过牌 → 超时自动弃牌，B 赢底池 30
+B sees A seat-status: 超时自动弃牌 log [{"time":"2026-12-01T09:59:05.333Z","text":"t_4r5mjdfg2e 加入了牌桌"},{"time":"2026-12-01T09:59:06.599Z","text":"第 1 手开始，庄家 t_xcno8jd36y"},{"time":"2026-12-01T09:59:11.344Z","text":"t_xcno8jd36y 超时，自动弃牌"},{"time":"2026-12-01T09:59:11.348Z","text":"t_4r5mjdfg2e 赢得底池 30"}]
+CHECK [PASS] B 页面 A 座位“超时自动弃牌”，牌局记录“…超时，自动弃牌”
+SCREENSHOT 06-pk-timeout-autofold-B-view.png (t_4r5mjdfg2e)
+CHECK [PASS] 余额 A 990、B 1010（推算 990/1010）
+CHECK [PASS] 第 2 手（牌局继续）B 小盲先行动
+t_4r5mjdfg2e POST /api/rooms/iuuc6pzl8z/poker/actions {"handNo":2,"action":"call"} -> 200 {"game":"poker","roomId":"iuuc6pzl8z","name":"t_xcno8jd36y的房间","status":"playing","serverNow":"2026-12-01T09:59:16.497Z","ownerUsername":"t_xcno8jd36y","youAreOwner":false,"blinds":{"small":10,"big":20},"handAllowance":1000,"actionSeconds":30,"you":{"seat":1,"chipBalance":1010,"waitingForNextHand":false},"seats":[{"seat":0,"kind":"human","username":"t_xcno8jd36y","isOwner":true,"chipBalance":990,"connected":true,"reconnectDeadline":null,"waitingForNextHand":false,"inHand":true,"folded":false,"allIn":false,"stack":980,"streetBet":20,"handBet":20,"lastAction":{"action":"bb","amount":20,"auto":nu…
+CHECK [PASS] 大盲 A 可以过牌
+[造数] POST /api/test/rooms/iuuc6pzl8z/fast-forward {"seconds":31} -> 200 {"deadlines":{"turn":"2026-12-01T09:59:15.497Z","reconnect":{},"nextHand":null}}
+A lastAction {"action":"check","amount":null,"auto":"timeout"} street flop
+CHECK [PASS] 快进 31 秒：A 超时自动过牌，牌局进入翻牌继续
+SCREENSHOT 07-pk-timeout-autocheck-continues.png (t_4r5mjdfg2e)
+# TOTAL PASS 9 FAIL 0  ended=2026-12-01T09:59:17.788Z

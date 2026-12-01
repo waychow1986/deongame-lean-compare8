@@ -1,0 +1,9 @@
+{
+  "canFold": true,
+  "canCheck": false,
+  "callAmount": 980,
+  "canRaise": false,
+  "minRaiseTo": 1000,
+  "maxRaiseTo": 1000,
+  "handRankName": "高牌"
+}
