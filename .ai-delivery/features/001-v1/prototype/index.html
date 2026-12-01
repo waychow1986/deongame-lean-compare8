@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>DeonGame 界面原型 · 导览</title><link rel="stylesheet" href="style.css">
+<style>
+.hero { background: #1e2433; color: #fff; padding: 28px 24px; }
+.hero .in { max-width: 1180px; margin: 0 auto; }
+.hero h1 { margin: 0 0 6px; } .hero h1 span { color: #f5b942; }
+.hero p { margin: 0; color: #aab2c5; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid .card h3 { margin: 0 0 6px; font-size: 16px; }
+.grid .card ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
+.grid .card li { margin: 3px 0; }
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; margin: 8px 0 0; }
+.flow a { background: #fff; border: 1px solid #d3d8e2; border-radius: 6px; padding: 6px 12px; }
+section { margin: 22px 0; }
+section > h2 { font-size: 18px; margin: 0 0 10px; }
+table.t { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; font-size: 13px; }
+table.t th, table.t td { padding: 8px 12px; border-bottom: 1px solid #eef0f5; text-align: left; vertical-align: top; }
+table.t th { background: #f6f7fa; font-weight: 600; color: #4a5266; }
+</style></head>
+<body>
+<div class="hero"><div class="in">
+  <h1>Deon<span>Game</span> 界面原型 · 第 1 轮</h1>
+  <p>对战游戏大厅：注册登录、开房间/加入房间、中国象棋（盲棋）联机与人机、德州扑克（筹码可为负）。静态原型，数据都是写死的，不连后端。</p>
+</div></div>
+<div class="container">
+  <div class="alert warn">怎么看：从下面任意页面进入，像真实产品一样点击。每页右下角黄色的<b>“原型：切换状态”</b>面板用来切到空数据、出错、掉线、结算等关键状态（它不是产品界面）。画面上黄色虚线的 <span class="tbd">待定 Rn</span> 标记是意图没写、需要你决定的规则，清单在本页底部。</div>
+
+  <section>
+    <h2>主流程</h2>
+    <div class="flow">
+      <a href="register.html">注册</a> → <a href="login.html">登录</a> → <a href="lobby.html">大厅</a> →
+      <a href="xiangqi.html?state=waiting">创建象棋房间</a> / <a href="xiangqi.html?mode=ai">和电脑下盲棋</a> / <a href="poker.html?state=waiting">创建德州扑克房间</a> → 对局 → 结算 → 回大厅 → 退出登录
+    </div>
+  </section>
+
+  <section>
+    <h2>页面与关键状态</h2>
+    <div class="grid">
+      <div class="card"><h3><a href="register.html">注册</a> · <a href="login.html">登录</a></h3>
+        <ul>
+          <li><a href="register.html?state=taken">用户名已被占用</a>（AC1）</li>
+          <li><a href="register.html?state=invalid">格式不对 / 两次密码不一致</a></li>
+          <li><a href="login.html?state=wrongpwd">密码错误</a>（AC2）</li>
+          <li><a href="login.html?state=needlogin">未登录访问大厅被拦截</a>（AC2）</li>
+          <li><a href="login.html?state=loggedout">退出登录后</a>（AC2）</li>
+        </ul></div>
+      <div class="card"><h3><a href="lobby.html">游戏大厅</a></h3>
+        <ul>
+          <li>两个游戏入口、顶栏显示象棋积分与德州筹码余额（可为负）（AC3、AC11、AC14）</li>
+          <li><a href="lobby.html?state=empty">没有可加入的房间</a> · <a href="lobby.html?state=many">房间很多</a></li>
+          <li><a href="lobby.html?state=raced">房间刚被占满，加入失败</a>（AC4）</li>
+          <li><a href="lobby.html?state=reconnect">掉线后重新登录，回到原对局</a>（AC18）</li>
+          <li><a href="lobby.html?state=busy">已在别的房间里</a></li>
+        </ul></div>
+      <div class="card"><h3><a href="xiangqi.html">中国象棋（盲棋）</a></h3>
+        <ul>
+          <li><a href="xiangqi.html?state=waiting">等待对手</a> · <a href="xiangqi.html">联机开局（执红）</a> · <a href="xiangqi.html?state=joined">加入后执黑</a>（AC4、AC6）</li>
+          <li>可以真的走：暗子按位置走第一步、走完翻开；吃暗子亮出身份（AC7、AC8）</li>
+          <li><a href="xiangqi.html?state=mid">翻开的士象过河</a> · <a href="xiangqi.html?state=check">被将军</a>（AC9、AC10）</li>
+          <li><a href="xiangqi.html?mode=ai">和电脑对战</a>（AC5、AC19）</li>
+          <li><a href="xiangqi.html?state=oppdc">对手掉线</a> · <a href="xiangqi.html?state=reconnected">我重连回来</a>（AC18）</li>
+          <li>结算：<a href="xiangqi.html?state=mid&end=mate-win">胜 +10</a> · <a href="xiangqi.html?state=mid&end=mate-lose">负 -10</a> · <a href="xiangqi.html?state=mid&score=6&end=resign">积分减到 0 为止</a> · <a href="xiangqi.html?state=mid&end=draw">和棋</a> · <a href="xiangqi.html?state=mid&end=timeout">超时判负</a> · <a href="xiangqi.html?mode=ai&state=mid&end=mate-win">人机不计分</a>（AC11、AC16、AC17、AC19）</li>
+        </ul></div>
+      <div class="card"><h3><a href="poker.html">德州扑克</a></h3>
+        <ul>
+          <li><a href="poker.html?state=waiting">创建房间、加入/移除电脑玩家、开始</a>（AC12、AC15）</li>
+          <li><a href="poker.html">完整一手</a>：盲注、底牌、翻牌/转牌/河牌、弃牌/过牌/跟注/加注（AC12）</li>
+          <li><a href="poker.html?state=win">摊牌比牌</a> · <a href="poker.html?state=split">平分底池</a>（AC13）</li>
+          <li><a href="poker.html?state=allin">全下输掉，余额继续扣成更负</a>（AC14）</li>
+          <li><a href="poker.html?state=timeout">我超时自动弃牌/过牌</a> · <a href="poker.html?state=dc">有人掉线</a>（AC16、AC18）</li>
+          <li><a href="poker.html?state=joined">加入进行中的牌桌</a></li>
+        </ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>待定规则（意图没写、原型里先按推荐做法画的）</h2>
+    <table class="t" id="rules"><tr><th style="width:60px">编号</th><th>规则</th><th>原型里的推荐做法</th><th>状态</th></tr></table>
+    <p class="muted small">完整清单与每轮修改记录见同目录 ROUNDS.md。</p>
+  </section>
+</div>
+<script>
+var R = [
+  ['R1', '用户名和密码格式', '用户名 3–16 位，可用中文、英文、数字、下划线；密码 6–32 位'],
+  ['R2', '象棋联机谁执红先走', '房主执红先走'],
+  ['R3', '和电脑下象棋时玩家执红还是执黑', '玩家执红先走'],
+  ['R4', '同一账号能否同时在多个房间', '不能；已在房间里时创建或加入会提示先离开原房间'],
+  ['R5', '大厅列哪些房间、牌局进行中能否加入德州房间', '象棋只列等待对手的房间；德州列未满 9 人的房间，进行中也可加入，入座后从下一手开始参加'],
+  ['R6', '房主离开房间', '象棋等待中房主离开则房间关闭；德州房主离开时房主转给最早入座的真人，没有真人则房间关闭'],
+  ['R7', '德州下一手怎么开始', '房主点“开始”开第一手，之后每手结束 5 秒后自动开始下一手（在座至少 2 人）'],
+  ['R8', '德州移除电脑玩家、手牌中离开', '房主可以在开局前移除电脑玩家；手牌进行中离开按本手弃牌处理'],
+  ['R9', '德州玩家掉线超过 60 秒', '本手按超时处理（能过牌就过牌，否则弃牌），之后自动离座'],
+  ['R10', '房间名称', '自动命名为“用户名的房间”，创建时不需填写'],
+  ['R11', '象棋对局中关闭页面或断网', '按掉线处理：60 秒内回来可以继续，否则判负（人机对局同样判负、不计分）'],
+  ['R12', '象棋联机对局结束后', '双方留在房间，两人都点“再来一局”就开新一局且红黑互换；任一方离开则房间关闭'],
+  ['R13', '德州电脑玩家的筹码余额', '电脑玩家没有长期余额，只按每手 1,000 额度参加，不显示余额']
+];
+var t = document.getElementById('rules');
+R.forEach(function (r) { var tr = document.createElement('tr'); tr.innerHTML = '<td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td><span class="tbd">待定</span></td>'; t.appendChild(tr); });
+</script>
+</body>
+</html>

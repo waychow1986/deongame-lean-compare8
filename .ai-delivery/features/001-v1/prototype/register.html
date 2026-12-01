@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>注册 · DeonGame</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="topbar" id="topbar"></div>
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <h1>注册账号</h1>
+    <div class="muted">只需要用户名和密码，不需要手机号或邮箱。</div>
+    <div id="msg"></div>
+    <form onsubmit="return doReg()">
+      <div class="field"><label>用户名</label><input id="u" placeholder="3–16 位" autocomplete="off">
+        <div class="hint">3–16 位，可用中文、英文、数字、下划线 <span class="tbd">待定 R1</span></div>
+        <div class="errmsg" id="uerr"></div></div>
+      <div class="field"><label>密码</label><input id="p" type="password" placeholder="6–32 位">
+        <div class="hint">6–32 位 <span class="tbd">待定 R1</span></div>
+        <div class="errmsg" id="perr"></div></div>
+      <div class="field"><label>确认密码</label><input id="p2" type="password">
+        <div class="errmsg" id="p2err"></div></div>
+      <div class="alert info small">新账号初始：象棋积分 1,000，德州扑克筹码余额 1,000。</div>
+      <button class="btn primary block lg" type="submit">注册</button>
+    </form>
+    <p class="muted small" style="text-align:center;margin-top:16px">已有账号？<a href="login.html">去登录</a></p>
+  </div>
+</div>
+<script src="proto.js"></script>
+<script>
+P.topbar({ loggedIn: false });
+var st = P.qs('state') || 'normal';
+function $(i) { return document.getElementById(i); }
+function clear() { ['uerr','perr','p2err'].forEach(function(i){ $(i).textContent=''; }); ['u','p','p2'].forEach(function(i){ $(i).classList.remove('err'); }); $('msg').innerHTML=''; }
+function setErr(f, m) { $(f).classList.add('err'); $(f + 'err').textContent = m; }
+function doReg() {
+  clear();
+  var u = $('u').value.trim(), p = $('p').value, p2 = $('p2').value, bad = false;
+  if (u === '小明' || u === 'admin') { setErr('u', '用户名“' + u + '”已被占用，请换一个。'); bad = true; }
+  else if (u.length < 3 || u.length > 16 || !/^[\w一-龥]+$/.test(u)) { setErr('u', '用户名需为 3–16 位中文、英文、数字或下划线。'); bad = true; }
+  if (p.length < 6 || p.length > 32) { setErr('p', '密码需为 6–32 位。'); bad = true; }
+  if (p !== p2) { setErr('p2', '两次输入的密码不一致。'); bad = true; }
+  if (!bad) location.href = 'login.html?state=registered';
+  return false;
+}
+if (st === 'taken') { $('u').value = '小明'; $('p').value = $('p2').value = '123456'; doReg(); }
+if (st === 'invalid') { $('u').value = 'ab'; $('p').value = '123'; $('p2').value = '1234'; doReg(); }
+if (st === 'normal') { $('u').value = 'newplayer01'; $('p').value = $('p2').value = '123456'; }
+P.panel([
+  { sec: '注册页状态' },
+  { key: 'normal', label: '默认（可注册的新用户名）', href: 'register.html' },
+  { key: 'taken', label: '用户名已被占用', href: 'register.html?state=taken' },
+  { key: 'invalid', label: '格式不对 / 两次密码不一致', href: 'register.html?state=invalid' }
+], st);
+</script>
+</body>
+</html>
