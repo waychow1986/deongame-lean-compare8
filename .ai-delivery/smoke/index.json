@@ -1,0 +1,20 @@
+{
+  "schemaVersion" : 2,
+  "cases" : [ {
+    "id" : "SMK-001",
+    "title" : "ac04 象棋联机房间：注册登录、建房、加入、走一步",
+    "command" : "npm ci --no-audit --no-fund && npm run test:e2e -- ac04-xiangqi-online-room",
+    "source" : {
+      "deliveryId" : "DLV-20261201-A9960465E059"
+    },
+    "lastSeconds" : null
+  }, {
+    "id" : "SMK-002",
+    "title" : "ac12 德州扑克：建房、加电脑、打一手",
+    "command" : "npm ci --no-audit --no-fund && npm run test:e2e -- ac12-poker-hand",
+    "source" : {
+      "deliveryId" : "DLV-20261201-A9960465E059"
+    },
+    "lastSeconds" : null
+  } ]
+}
