@@ -2,25 +2,26 @@
 <html lang="zh-CN">
 <head><meta charset="utf-8"><title>DeonGame 界面原型 · 导览</title><link rel="stylesheet" href="style.css">
 <style>
-.hero { background: #1e2433; color: #fff; padding: 28px 24px; }
+.hero { background: linear-gradient(120deg, rgba(124,92,255,.35), rgba(63,169,255,.12) 60%, transparent); border-bottom: 1px solid rgba(124,92,255,.35); color: #fff; padding: 32px 24px; }
 .hero .in { max-width: 1180px; margin: 0 auto; }
-.hero h1 { margin: 0 0 6px; } .hero h1 span { color: #f5b942; }
-.hero p { margin: 0; color: #aab2c5; }
+.hero h1 { margin: 0 0 6px; letter-spacing: 1px; text-shadow: 0 0 16px rgba(124,92,255,.7); } .hero h1 span { color: var(--gold); }
+.hero p { margin: 0; color: #b6bce0; }
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .grid .card h3 { margin: 0 0 6px; font-size: 16px; }
-.grid .card ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
+.grid .card ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: #c7cbe6; }
 .grid .card li { margin: 3px 0; }
-.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; margin: 8px 0 0; }
-.flow a { background: #fff; border: 1px solid #d3d8e2; border-radius: 6px; padding: 6px 12px; }
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; margin: 8px 0 0; color: var(--muted); }
+.flow a { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
+.flow a:hover { border-color: var(--primary); text-decoration: none; }
 section { margin: 22px 0; }
 section > h2 { font-size: 18px; margin: 0 0 10px; }
-table.t { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; font-size: 13px; }
-table.t th, table.t td { padding: 8px 12px; border-bottom: 1px solid #eef0f5; text-align: left; vertical-align: top; }
-table.t th { background: #f6f7fa; font-weight: 600; color: #4a5266; }
+table.t { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 13px; }
+table.t th, table.t td { padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,.06); text-align: left; vertical-align: top; }
+table.t th { background: var(--panel-2); font-weight: 600; color: #aab0d4; }
 </style></head>
 <body>
 <div class="hero"><div class="in">
-  <h1>Deon<span>Game</span> 界面原型 · 第 2 轮</h1>
+  <h1>Deon<span>Game</span> 界面原型 · 第 3 轮</h1>
   <p>对战游戏大厅：注册登录、开房间/加入房间、中国象棋（盲棋）联机与人机、德州扑克（筹码可为负）。静态原型，数据都是写死的，不连后端。</p>
 </div></div>
 <div class="container">

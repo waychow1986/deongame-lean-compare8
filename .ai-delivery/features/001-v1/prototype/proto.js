@@ -19,14 +19,14 @@ var P = (function () {
     if (!el) return;
     if (!opts.loggedIn) {
       el.innerHTML = '<a class="logo" href="login.html">Deon<span>Game</span></a><div class="spacer"></div>' +
-        '<a style="color:#cfd5e3" href="login.html">登录</a><a style="color:#cfd5e3" href="register.html">注册</a>';
+        '<a style="color:#cfd5f0" href="login.html">登录</a><a style="color:#cfd5f0" href="register.html">注册</a>';
       return;
     }
     var score = opts.score != null ? opts.score : ME.score;
     var chips = opts.chips != null ? opts.chips : ME.chips;
     el.innerHTML =
       '<a class="logo" href="lobby.html">Deon<span>Game</span></a>' +
-      (opts.back ? '<a style="color:#cfd5e3" href="' + opts.back + '">← 返回大厅</a>' : '') +
+      (opts.back ? '<a style="color:#cfd5f0" href="' + opts.back + '">← 返回大厅</a>' : '') +
       '<div class="spacer"></div>' +
       '<div class="stat">象棋积分<b id="tb-score">' + fmt(score) + '</b></div>' +
       '<div class="stat">德州筹码余额<b id="tb-chips" class="' + (chips < 0 ? 'neg' : '') + '">' + fmt(chips) + '</b></div>' +
