@@ -12,7 +12,39 @@ export interface Harness {
   server: AppServer;
   token: string;
   created: string[];
+  /** 故障注入：接下来这么多次写结算幂等记录（INSERT INTO settlements）的语句会失败，模拟数据库短暂不可用。 */
+  faults: { settlementFailures: number };
   close(): Promise<void>;
+}
+
+/** 包一层连接池：事务用的连接（db.connect() 不带回调）上，写结算记录的语句按 faults 计数失败。 */
+function faultyDb(db: Db, faults: { settlementFailures: number }): Db {
+  return new Proxy(db, {
+    get(target, prop) {
+      if (prop === 'connect') {
+        return (...args: unknown[]) => {
+          if (args.length > 0) return (target.connect as (...a: unknown[]) => unknown)(...args);
+          return target.connect().then((client) =>
+            new Proxy(client, {
+              get(c, k) {
+                const v = Reflect.get(c, k, c);
+                if (k !== 'query') return typeof v === 'function' ? v.bind(c) : v;
+                return (sql: unknown, ...rest: unknown[]) => {
+                  if (typeof sql === 'string' && sql.includes('INSERT INTO settlements') && faults.settlementFailures > 0) {
+                    faults.settlementFailures--;
+                    return Promise.reject(new Error('injected: database unavailable'));
+                  }
+                  return (c.query as (...a: unknown[]) => unknown)(sql, ...rest);
+                };
+              },
+            }),
+          );
+        };
+      }
+      const v = Reflect.get(target, prop, target);
+      return typeof v === 'function' ? v.bind(target) : v;
+    },
+  });
 }
 
 /** 在进程内以随机端口启动应用，连接注入的 dev game-db。 */
@@ -21,7 +53,8 @@ export async function startHarness(opts: { botDelayFactor?: number } = {}): Prom
   const db = createPool(readDbConfig());
   await migrate(db);
   const token = randomBytes(24).toString('hex');
-  const server = createServer({ db, clock: systemClock, testHooksToken: token, botDelayFactor: opts.botDelayFactor ?? 0 });
+  const faults = { settlementFailures: 0 };
+  const server = createServer({ db: faultyDb(db, faults), clock: systemClock, testHooksToken: token, botDelayFactor: opts.botDelayFactor ?? 0 });
   const port = await server.listen(0);
   const h: Harness = {
     base: `http://127.0.0.1:${port}`,
@@ -29,6 +62,7 @@ export async function startHarness(opts: { botDelayFactor?: number } = {}): Prom
     server,
     token,
     created: [],
+    faults,
     async close() {
       for (const name of h.created) {
         await fetch(`${h.base}/api/test/users/${encodeURIComponent(name)}`, {

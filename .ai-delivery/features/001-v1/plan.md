@@ -85,6 +85,7 @@ src/server/
   games/poker/bot.ts               电脑行动
   services/xiangqi-scoring.ts      AC11/AC19 计分（事务 + 幂等）
   services/poker-settlement.ts     AC14 余额结算（事务 + 幂等）
+  services/settle-retry.ts         结算写库失败时按同一幂等键在后台重试到成功（实现中拆出，ai-review 修复）
 src/client/
   common/api.ts  common/socket.ts  common/topbar.ts  common/toast.ts  common/dialog.ts  common/format.ts
   pages/login.ts  pages/register.ts  pages/lobby.ts  pages/xiangqi.ts  pages/poker.ts

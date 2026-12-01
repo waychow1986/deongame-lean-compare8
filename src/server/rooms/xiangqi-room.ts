@@ -3,7 +3,7 @@ import type {
   LobbyRoom, RoomMode, RoomRef, User, XiangqiState, XqPlayer, XqResult, PieceType,
 } from '../http/contract-types.js';
 import { ApiError } from '../http/errors.js';
-import { log, errFields } from '../log.js';
+import { log } from '../log.js';
 import { Deadlines } from './deadlines.js';
 import type { Room, RoomContext } from './types.js';
 import type { RoomFactory } from './registry.js';
@@ -14,6 +14,7 @@ import { chooseMove } from '../games/xiangqi/bot.js';
 import { emptyBoard, idx, other, positionType, sq, type Side } from '../games/xiangqi/board.js';
 import { isInCheck } from '../games/xiangqi/rules.js';
 import { settleXiangqi } from '../services/xiangqi-scoring.js';
+import { settleWithRetry } from '../services/settle-retry.js';
 
 export const MOVE_SECONDS = 60;
 export const RECONNECT_SECONDS = 60;
@@ -26,6 +27,11 @@ interface Member {
 }
 
 type Seat = number | typeof BOT | null;
+
+/** 结算写库失败、正在重试期间的操作：对局已分出结果，还没完成结算。 */
+function settlingError(): ApiError {
+  return new ApiError(409, 'GAME_NOT_ACTIVE', '对局已结束，正在结算，请稍候');
+}
 
 export function createXiangqiRoom(mode: RoomMode): RoomFactory {
   return (id, ctx) => new XiangqiRoom(id, ctx, mode);
@@ -97,6 +103,7 @@ export class XiangqiRoom implements Room {
   }
 
   leave(userId: number): void {
+    if (this.finishing) throw settlingError();
     if (this.status === 'playing') throw new ApiError(409, 'GAME_IN_PROGRESS', '对局进行中，请先认输');
     log.info('room left', { event: 'room.left', roomId: this.id, userId });
     // 等待对手时房主离开、对局结束后任一方离开：房间关闭（FR-035、FR-039）
@@ -105,7 +112,7 @@ export class XiangqiRoom implements Room {
 
   async forceRemove(userId: number): Promise<void> {
     const side = this.sideOf(userId);
-    if (this.status === 'playing' && this.engine && side) {
+    if (this.status === 'playing' && !this.finishing && this.engine && side) {
       this.engine.resign(side);
       await this.finish();
     }
@@ -184,6 +191,7 @@ export class XiangqiRoom implements Room {
 
   async move(userId: number, from: string, to: string, moveNumber: number): Promise<void> {
     const e = this.engine;
+    if (this.finishing) throw settlingError();
     if (this.status !== 'playing' || !e || e.result) throw new ApiError(409, 'GAME_NOT_ACTIVE', '对局不在进行中');
     const side = this.sideOf(userId);
     if (!side) throw new ApiError(403, 'NOT_IN_ROOM', '你不在这局棋里');
@@ -199,6 +207,7 @@ export class XiangqiRoom implements Room {
 
   async resign(userId: number): Promise<void> {
     const side = this.sideOf(userId);
+    if (this.finishing) throw settlingError();
     if (this.status !== 'playing' || !this.engine || !side) throw new ApiError(409, 'GAME_NOT_ACTIVE', '对局不在进行中');
     this.engine.resign(side);
     await this.finish();
@@ -219,7 +228,11 @@ export class XiangqiRoom implements Room {
     }
   }
 
-  /** 对局结束：联机对局结算计分（事务 + 幂等），人机不计分。结算完成后才推送 ended。 */
+  /**
+   * 对局结束：联机对局结算计分（事务 + 幂等），人机不计分。结算完成后才推送 ended。
+   * 结算写库失败时按同一个幂等键在后台重试到成功（settleWithRetry）；重试期间对局停在“结算中”
+   * （finishing：不计时、不能走棋、不给出结果），成功后才结束并推送。
+   */
   private async finish(): Promise<void> {
     const e = this.engine;
     if (!e?.result || this.status !== 'playing' || this.finishing) return;
@@ -228,41 +241,46 @@ export class XiangqiRoom implements Room {
     this.deadlines.clearPrefix('reconnect:');
     this.botTimer?.cancel();
     const { winner, reason } = e.result;
-    const res: XqResult = { winner, reason, scored: false, scores: null };
-    if (this.mode === 'online' && typeof this.seats.red === 'number' && typeof this.seats.black === 'number') {
-      try {
-        const out = await settleXiangqi(this.ctx.db, {
-          key: `xq:${this.id}:${this.gameNo}`,
-          redUserId: this.seats.red,
-          blackUserId: this.seats.black,
-          winner,
-          reason,
-        });
-        res.scored = true;
-        res.scores = { red: out.red, black: out.black };
+    if (this.mode !== 'online' || typeof this.seats.red !== 'number' || typeof this.seats.black !== 'number') {
+      this.ended({ winner, reason, scored: false, scores: null });
+      return;
+    }
+    const gameNo = this.gameNo;
+    const key = `xq:${this.id}:${gameNo}`;
+    const input = { key, redUserId: this.seats.red, blackUserId: this.seats.black, winner, reason };
+    await settleWithRetry({
+      clock: this.ctx.clock,
+      enqueue: (fn) => this.ctx.enqueue(fn),
+      key,
+      event: 'xiangqi.settle_failed',
+      fields: { roomId: this.id, gameNo },
+      attempt: () => settleXiangqi(this.ctx.db, input),
+      onSettled: (out) => {
         for (const u of out.users) {
           const m = this.member(u.id);
           if (m) m.score = u.xiangqiScore;
           this.ctx.userChanged(u);
         }
-      } catch (err) {
-        log.error('xiangqi settlement failed', { event: 'xiangqi.settle_failed', roomId: this.id, gameNo: this.gameNo, ...errFields(err) });
-      }
-    }
+        if (this.gameNo === gameNo && this.finishing) this.ended({ winner, reason, scored: true, scores: { red: out.red, black: out.black } });
+      },
+    });
+  }
+
+  private ended(res: XqResult): void {
     this.result = res;
-    this.status = 'ended';
     this.finishing = false;
-    log.info('xiangqi game ended', { event: 'xiangqi.ended', roomId: this.id, gameNo: this.gameNo, reason, scored: res.scored });
+    if (this.status === 'playing') this.status = 'ended';
+    log.info('xiangqi game ended', { event: 'xiangqi.ended', roomId: this.id, gameNo: this.gameNo, reason: res.reason, scored: res.scored });
   }
 
   // ---------- 在线状态 ----------
 
   private armReconnect(userId: number): void {
     const side = this.sideOf(userId);
-    if (!side || this.status !== 'playing') return;
+    if (!side || this.status !== 'playing' || this.finishing) return;
     const gameNo = this.gameNo;
     this.deadlines.set(`reconnect:${userId}`, this.ctx.clock.now() + RECONNECT_SECONDS * 1000, async () => {
-      if (this.gameNo !== gameNo || this.status !== 'playing' || !this.disconnected.has(userId) || !this.engine) return;
+      if (this.gameNo !== gameNo || this.status !== 'playing' || this.finishing || !this.disconnected.has(userId) || !this.engine) return;
       log.info('xiangqi disconnect timeout', { event: 'xiangqi.disconnect_timeout', roomId: this.id, userId });
       this.engine.disconnect(side);
       await this.finish();
@@ -373,7 +391,7 @@ export class XiangqiRoom implements Room {
   // ---------- 测试造数入口（plan.md §6.4） ----------
 
   async testSetPosition(body: { turn: Side; pieces: { square: string; side: Side; type: string; hidden: boolean }[] }): Promise<void> {
-    if (this.status !== 'playing' || !this.engine) throw new ApiError(409, 'GAME_NOT_ACTIVE', '对局不在进行中');
+    if (this.status !== 'playing' || this.finishing || !this.engine) throw new ApiError(409, 'GAME_NOT_ACTIVE', '对局不在进行中');
     const b = emptyBoard();
     const kings = { red: 0, black: 0 };
     for (const p of body.pieces) {

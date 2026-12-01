@@ -3,7 +3,7 @@ import type {
   HandResult, HandView, LobbyRoom, PokerAction, PokerLogEntry, PokerState, RoomRef, Seat, User,
 } from '../http/contract-types.js';
 import { ApiError } from '../http/errors.js';
-import { log, errFields } from '../log.js';
+import { log } from '../log.js';
 import { Deadlines } from './deadlines.js';
 import type { Room, RoomContext } from './types.js';
 import type { RoomFactory } from './registry.js';
@@ -13,6 +13,7 @@ import { RANK_CN } from '../games/poker/evaluator.js';
 import { botView, currentRankName, visibleHoleCards } from '../games/poker/view.js';
 import { decide, type BotPolicy } from '../games/poker/bot.js';
 import { settlePoker } from '../services/poker-settlement.js';
+import { settleWithRetry } from '../services/settle-retry.js';
 
 export const ACTION_SECONDS = 30;
 export const RECONNECT_SECONDS = 60;
@@ -39,6 +40,9 @@ interface Participant {
   kind: 'human' | 'bot';
   userId: number | null;
   username: string;
+  /** 中途离开：本手输赢按离开者自己的幂等键（pk:房间:手号:用户）结算，不再计入一手结束的结算。 */
+  leftMidHand: boolean;
+  /** 本手输赢已写进账号余额（结算成功后才置为 true）。 */
   settled: boolean;
 }
 
@@ -158,11 +162,11 @@ export class PokerRoom implements Room {
     if (seat < 0) return;
     const h = this.seats[seat] as HumanSeat;
     const part = this.participants.get(seat);
-    if (this.hand && this.handActive() && part && part.userId === userId && !part.settled) {
+    if (this.hand && this.handActive() && part && part.userId === userId && !part.leftMidHand) {
       this.hand.leave(seat);
       const bet = this.hand.players.get(seat)!.handBet;
-      part.settled = true;
-      await this.settleLeaver(userId, bet);
+      part.leftMidHand = true;
+      await this.settleLeaver(part, userId, bet);
     }
     this.seats[seat] = null;
     this.disconnected.delete(userId);
@@ -188,13 +192,22 @@ export class PokerRoom implements Room {
     else if (this.hand?.finished && !this.settling && !this.lastResultFor(this.hand.handNo)) await this.endHand();
   }
 
-  private async settleLeaver(userId: number, bet: number): Promise<void> {
-    try {
-      const out = await settlePoker(this.ctx.db, `pk:${this.id}:${this.handNo}:${userId}`, [{ userId, delta: -bet }], { roomId: this.id, handNo: this.handNo, reason: 'left' });
-      for (const a of out ?? []) this.ctx.userChanged(a.user);
-    } catch (err) {
-      log.error('poker leave settlement failed', { event: 'poker.settle_failed', roomId: this.id, ...errFields(err) });
-    }
+  /** 中途离开者的本手输赢：写库失败时按同一个幂等键在后台重试到成功（房间关闭也照样补上）。 */
+  private async settleLeaver(part: Participant, userId: number, bet: number): Promise<void> {
+    const handNo = this.handNo;
+    const key = `pk:${this.id}:${handNo}:${userId}`;
+    await settleWithRetry({
+      clock: this.ctx.clock,
+      enqueue: (fn) => this.ctx.enqueue(fn),
+      key,
+      event: 'poker.settle_failed',
+      fields: { roomId: this.id, handNo, reason: 'left' },
+      attempt: () => settlePoker(this.ctx.db, key, [{ userId, delta: -bet }], { roomId: this.id, handNo, reason: 'left' }),
+      onSettled: (out) => {
+        part.settled = true;
+        for (const a of out) this.ctx.userChanged(a.user);
+      },
+    });
   }
 
   private close(): void {
@@ -268,7 +281,7 @@ export class PokerRoom implements Room {
     this.participants.clear();
     for (const i of seated) {
       const s = this.seats[i]!;
-      this.participants.set(i, { seat: i, kind: s.kind, userId: s.kind === 'human' ? s.userId : null, username: s.kind === 'human' ? s.username : s.name, settled: false });
+      this.participants.set(i, { seat: i, kind: s.kind, userId: s.kind === 'human' ? s.userId : null, username: s.kind === 'human' ? s.username : s.name, leftMidHand: false, settled: false });
     }
     this.hand = new PokerHand({
       handNo: this.handNo,
@@ -377,7 +390,11 @@ export class PokerRoom implements Room {
     return this.lastResult?.base.handNo === handNo;
   }
 
-  /** 一手结束：真人输赢计入余额（事务 + 幂等），5 秒后开始下一手（FR-052、FR-060、FR-062）。 */
+  /**
+   * 一手结束：真人输赢计入余额（事务 + 幂等），结算完成后才给出本手结果，5 秒后开始下一手（FR-052、FR-060、FR-062）。
+   * 结算写库失败时按同一个幂等键在后台重试到成功（settleWithRetry）；重试期间这一手停在“结算中”
+   * （settling：不给出本手结果、不排下一手），成功后才给出结果并推送。
+   */
   private async endHand(): Promise<void> {
     const h = this.hand;
     if (!h?.finished || !h.result || this.settling || this.lastResultFor(h.handNo)) return;
@@ -386,28 +403,38 @@ export class PokerRoom implements Room {
     this.botTimer?.cancel();
     const res = h.result;
     const entries: { userId: number; delta: number }[] = [];
-    const deltas = new Map<number, number>();
     for (const [seat, part] of this.participants) {
       const p = h.players.get(seat)!;
       const delta = (res.payouts.get(seat) ?? 0) - p.handBet;
-      if (part.kind === 'human' && part.userId !== null) {
-        deltas.set(part.userId, delta);
-        if (!part.settled) entries.push({ userId: part.userId, delta });
-      }
+      if (part.kind === 'human' && part.userId !== null && !part.leftMidHand) entries.push({ userId: part.userId, delta });
     }
-    const perUser = new Map<number, { delta: number; balanceBefore: number; balanceAfter: number }>();
-    try {
-      const out = await settlePoker(this.ctx.db, `pk:${this.id}:${h.handNo}`, entries, { roomId: this.id, handNo: h.handNo, pot: res.pot });
-      for (const a of out ?? []) {
-        perUser.set(a.userId, { delta: a.delta, balanceBefore: a.before, balanceAfter: a.after });
-        const s = this.seatOf(a.userId);
-        if (s >= 0) (this.seats[s] as HumanSeat).balance = a.after;
-        this.ctx.userChanged(a.user);
-      }
-    } catch (err) {
-      log.error('poker settlement failed', { event: 'poker.settle_failed', roomId: this.id, handNo: h.handNo, ...errFields(err) });
-    }
-    for (const part of this.participants.values()) part.settled = true;
+    const key = `pk:${this.id}:${h.handNo}`;
+    const participants = [...this.participants.values()];
+    await settleWithRetry({
+      clock: this.ctx.clock,
+      enqueue: (fn) => this.ctx.enqueue(fn),
+      key,
+      event: 'poker.settle_failed',
+      fields: { roomId: this.id, handNo: h.handNo },
+      attempt: () => settlePoker(this.ctx.db, key, entries, { roomId: this.id, handNo: h.handNo, pot: res.pot }),
+      onSettled: (out) => {
+        const perUser = new Map<number, { delta: number; balanceBefore: number; balanceAfter: number }>();
+        for (const a of out) {
+          perUser.set(a.userId, { delta: a.delta, balanceBefore: a.before, balanceAfter: a.after });
+          const s = this.seatOf(a.userId);
+          if (s >= 0) (this.seats[s] as HumanSeat).balance = a.after;
+          this.ctx.userChanged(a.user);
+        }
+        for (const part of participants) if (!part.leftMidHand) part.settled = true;
+        if (this.status === 'closed' || this.hand !== h) return;
+        this.finishHand(h, perUser);
+      },
+    });
+  }
+
+  /** 结算成功后：给出本手结果、记牌局记录、排下一手。 */
+  private finishHand(h: PokerHand, perUser: StoredResult['perUser']): void {
+    const res = h.result!;
     const winners = res.winners.map((w) => ({ seat: w.seat, username: this.seatName(w.seat), amount: w.amount, rank: w.rank, bestCards: w.best }));
     this.lastResult = {
       base: { handNo: h.handNo, pot: res.pot, showdown: res.showdown, winners, revealed: res.revealed.map((r) => ({ seat: r.seat, holeCards: r.holeCards, rank: r.rank })) },

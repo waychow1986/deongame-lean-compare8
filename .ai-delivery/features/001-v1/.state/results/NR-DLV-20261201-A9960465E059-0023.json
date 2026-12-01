@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "stepId": "implement",
+  "result": "done",
+  "summary": "修复 ai-review 阻断项（结算写库失败后积分/余额变化被永久丢弃）。根因：象棋 finish()、德州 endHand()/settleLeaver() 写库失败时只记日志就继续给出最终结果（scored=false / 未参加），离开者在结算前就被标成已结算，没有任何重试。修改：新增 services/settle-retry.ts，失败时按同一个幂等键（xq:房间:局号、pk:房间:手号[:用户]）在房间队列中退避重试（1/2/5/10/30 秒，之后每 30 秒）直到成功，连续 5 次失败记 settle_stuck；成功前象棋停在结算中、德州不给本手结果也不开下一手，离开者只在写库成功后标为已结算；settlePoker 遇到已存在的键时返回当时的结算结果。测试：新增 test/integration/settlement-retry.test.ts 4 个用例（harness 加了让写 settlements 失败的故障注入），修改前 4 个全部失败，修改后全部通过。本会话运行：npm run lint 通过；npm run build 通过（约 2 秒）；npm test 63/63 通过（约 11 秒）；npm run test:integration 28/28 通过（约 16 秒，真实 dev 库）。没有改动端到端用例，既有端到端用例按约定未运行；未在测试环境验证。已知限制：重试状态只在进程内存里，重试期间服务重启时这次结算不会自动补上（日志里有幂等键可供人工核对）。",
+  "asks": [],
+  "outputs": [
+    "src/server/services/settle-retry.ts",
+    "src/server/services/poker-settlement.ts",
+    "src/server/rooms/xiangqi-room.ts",
+    "src/server/rooms/poker-room.ts",
+    "test/integration/settlement-retry.test.ts",
+    "test/integration/support/harness.ts",
+    ".ai-delivery/features/001-v1/plan.md",
+    ".ai-delivery/features/001-v1/reports/implementation.md"
+  ]
+}
