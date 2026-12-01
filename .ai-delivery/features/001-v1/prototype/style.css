@@ -94,3 +94,5 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .proto-panel .pb a:hover, .proto-panel .pb button:hover { background: #fff1a8; text-decoration: none; }
 .proto-panel .pb .cur { background: #ffe56b; font-weight: 700; }
 .proto-panel .sec { font-weight: 700; color: #8a6a00; margin: 6px 0 2px; }
+.tbd.ok { background: #e2f5ea; color: #1e7a4b; border: 1px solid #8fd1ac; font-weight: 500; }
+.tbd-box.ok { background: #effaf3; border-color: #8fd1ac; color: #1e5a3a; }

@@ -20,11 +20,11 @@ table.t th { background: #f6f7fa; font-weight: 600; color: #4a5266; }
 </style></head>
 <body>
 <div class="hero"><div class="in">
-  <h1>Deon<span>Game</span> 界面原型 · 第 1 轮</h1>
+  <h1>Deon<span>Game</span> 界面原型 · 第 2 轮</h1>
   <p>对战游戏大厅：注册登录、开房间/加入房间、中国象棋（盲棋）联机与人机、德州扑克（筹码可为负）。静态原型，数据都是写死的，不连后端。</p>
 </div></div>
 <div class="container">
-  <div class="alert warn">怎么看：从下面任意页面进入，像真实产品一样点击。每页右下角黄色的<b>“原型：切换状态”</b>面板用来切到空数据、出错、掉线、结算等关键状态（它不是产品界面）。画面上黄色虚线的 <span class="tbd">待定 Rn</span> 标记是意图没写、需要你决定的规则，清单在本页底部。</div>
+  <div class="alert warn">怎么看：从下面任意页面进入，像真实产品一样点击。每页右下角黄色的<b>“原型：切换状态”</b>面板用来切到空数据、出错、掉线、结算等关键状态（它不是产品界面）。画面上黄色虚线的 <span class="tbd ok">已定 Rn</span> 标记是意图没写、需要你决定的规则，清单在本页底部。</div>
 
   <section>
     <h2>主流程</h2>
@@ -75,8 +75,8 @@ table.t th { background: #f6f7fa; font-weight: 600; color: #4a5266; }
   </section>
 
   <section>
-    <h2>待定规则（意图没写、原型里先按推荐做法画的）</h2>
-    <table class="t" id="rules"><tr><th style="width:60px">编号</th><th>规则</th><th>原型里的推荐做法</th><th>状态</th></tr></table>
+    <h2>原型补充的规则（意图没写，第 2 轮产品负责人已确认“全部按推荐”）</h2>
+    <table class="t" id="rules"><tr><th style="width:60px">编号</th><th>规则</th><th>确定的做法</th><th>状态</th></tr></table>
     <p class="muted small">完整清单与每轮修改记录见同目录 ROUNDS.md。</p>
   </section>
 </div>
@@ -97,7 +97,7 @@ var R = [
   ['R13', '德州电脑玩家的筹码余额', '电脑玩家没有长期余额，只按每手 1,000 额度参加，不显示余额']
 ];
 var t = document.getElementById('rules');
-R.forEach(function (r) { var tr = document.createElement('tr'); tr.innerHTML = '<td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td><span class="tbd">待定</span></td>'; t.appendChild(tr); });
+R.forEach(function (r) { var tr = document.createElement('tr'); tr.innerHTML = '<td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td><span class="tbd ok">已定（第 2 轮）</span></td>'; t.appendChild(tr); });
 </script>
 </body>
 </html>

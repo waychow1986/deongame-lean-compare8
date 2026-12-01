@@ -290,7 +290,7 @@ function seatHtml(p, i) {
     cards = h.cards.map(function (c) { return p.me || showdown ? cardHtml(c, 'sm' + (hl.indexOf(c) >= 0 ? ' hl' : '')) : cardHtml('?', 'sm'); }).join('');
   }
   var stack = waiting || !h ? '' : '<div class="stack">本手剩余 ' + P.fmt(h.stack) + '</div>';
-  var bal = p.ai ? '<div class="bal">电脑玩家，不计余额 <span class="tbd">待定 R13</span></div>'
+  var bal = p.ai ? '<div class="bal">电脑玩家，不计余额 <span class="tbd ok">已定 R13</span></div>'
     : '<div class="bal">余额 <span class="' + (p.bal < 0 ? 'neg' : '') + '">' + P.fmt(p.bal) + '</span></div>';
   var status = '';
   if (h) {
@@ -359,7 +359,7 @@ function resultHtml() {
       '，筹码余额 ' + P.fmt(me.balBefore) + ' → <b class="' + (players[mi].bal < 0 ? 'neg' : '') + '">' + P.fmt(players[mi].bal) + '</b>' +
       (players[mi].bal < 0 ? '<div class="small" style="color:#a7b8ad">余额为负也能照常参加下一手，下一手仍按 1,000 额度参加。</div>' : '') + '</div>';
   }
-  h += '<div class="small" style="margin-top:6px;color:#a7b8ad">' + (autoNext ? '<b id="next-in">' + nextIn + '</b> 秒后自动开始下一手' : '自动开局已暂停（原型）') + ' <span class="tbd">待定 R7</span></div></div>';
+  h += '<div class="small" style="margin-top:6px;color:#a7b8ad">' + (autoNext ? '<b id="next-in">' + nextIn + '</b> 秒后自动开始下一手' : '自动开局已暂停（原型）') + ' <span class="tbd ok">已定 R7</span></div></div>';
   return h;
 }
 /* ===== 操作栏 ===== */
@@ -369,11 +369,11 @@ function renderActions() {
   if (waiting) {
     var n = players.length;
     a.innerHTML = '<div class="my-info">你是房主。真人 + 电脑共 <b>' + n + '</b> 人' + (n < 2 ? '，<span style="color:#ffd54a">至少 2 人才能开始</span>' : '') + '。' +
-      '<br>电脑玩家可以在开局前移除（点座位右上角 ✕）<span class="tbd">待定 R8</span></div><span class="spacer"></span>' +
+      '<br>电脑玩家可以在开局前移除（点座位右上角 ✕）<span class="tbd ok">已定 R8</span></div><span class="spacer"></span>' +
       '<button class="btn success lg" ' + (n < 2 ? 'disabled' : '') + ' onclick="beginGame()">开始</button>';
     return;
   }
-  if (pendingMe) { a.innerHTML = '<div class="my-info">你已入座。牌局进行中，<b>从下一手开始参加</b> <span class="tbd">待定 R5</span>。</div>'; return; }
+  if (pendingMe) { a.innerHTML = '<div class="my-info">你已入座。牌局进行中，<b>从下一手开始参加</b> <span class="tbd ok">已定 R5</span>。</div>'; return; }
   if (!hand) { a.innerHTML = ''; return; }
   var me = hand.ps[mi], p = players[mi];
   var cur = best(me.cards.concat(hand.board.slice(0, hand.shown)));
@@ -416,8 +416,8 @@ function beginGame() { waiting = false; dealer = players.length - 1; startHand()
 function leaveRoom() {
   var inPlay = hand && hand.street !== 'done' && meIdx() >= 0 && !hand.ps[0].folded;
   document.getElementById('leave-text').innerHTML = inPlay
-    ? '本手牌还没结束，现在离开按<b>弃牌</b>处理，本手已下注的筹码不退回。<span class="tbd">待定 R8</span>'
-    : (waiting ? '你是房主，离开后房间关闭。<span class="tbd">待定 R6</span>' : '离开后回到大厅。你是房主，房主身份转给最早入座的真人玩家。<span class="tbd">待定 R6</span>');
+    ? '本手牌还没结束，现在离开按<b>弃牌</b>处理，本手已下注的筹码不退回。<span class="tbd ok">已定 R8</span>'
+    : (waiting ? '你是房主，离开后房间关闭。<span class="tbd ok">已定 R6</span>' : '离开后回到大厅。你是房主，房主身份转给最早入座的真人玩家。<span class="tbd ok">已定 R6</span>');
   P.show('dlg-leave');
 }
 
@@ -437,7 +437,7 @@ if (st === 'waiting') {
   if (st === 'allin') { forced = 'allin'; dealer = 2; presetCards = { hole: { 0: ['Q♠','Q♥'], 1: ['A♠','A♦'], 2: ['9♣','8♣'], 3: ['6♦','2♣'], 4: ['T♥','3♣'] }, board: ['A♥','8♦','3♦','Q♣','7♠'] }; }
   if (st === 'split') { forced = 'call'; presetCards = { hole: { 0: ['A♥','9♦'], 1: ['A♦','9♣'], 2: ['Q♣','J♣'], 3: ['6♦','3♣'], 4: ['K♥','5♣'] }, board: ['A♠','K♦','7♣','7♥','2♠'] }; }
   if (st === 'timeout') { dealer = 1; }
-  if (st === 'dc') { players[1].offline = true; note('warn', '阿杰 掉线了。轮到他时超时自动过牌或弃牌（原型里把等待缩短为 8 秒）。60 秒内未回来：本手按超时处理，之后自动离座。<span class="tbd">待定 R9</span>'); }
+  if (st === 'dc') { players[1].offline = true; note('warn', '阿杰 掉线了。轮到他时超时自动过牌或弃牌（原型里把等待缩短为 8 秒）。60 秒内未回来：本手按超时处理，之后自动离座。<span class="tbd ok">已定 R9</span>'); }
   if (st === 'win' || st === 'split') note('info', '演示：所有人跟注/过牌直到摊牌。');
   if (st === 'allin') note('info', '演示：阿杰 全下 1,000，你跟注全下后输掉，余额从 -2,340 继续扣到 -3,340。');
   startHand();

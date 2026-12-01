@@ -69,7 +69,7 @@
     <div class="card"><h4>着法记录</h4><div class="log" id="log"></div></div>
     <div class="card" id="actions">
       <button class="btn danger block" onclick="askResign()">认输</button>
-      <div class="small muted" style="margin-top:8px">对局中关闭页面或断网按掉线处理：60 秒内回来可以继续，否则判负。<span class="tbd">待定 R11</span></div>
+      <div class="small muted" style="margin-top:8px">对局中关闭页面或断网按掉线处理：60 秒内回来可以继续，否则判负。<span class="tbd ok">已定 R11</span></div>
     </div>
   </div>
 </div>
@@ -368,7 +368,7 @@ function endGame(kind) {
     ex.innerHTML = '';
     a.innerHTML = '<button class="btn" onclick="location.href=\'lobby.html\'">返回大厅</button><button class="btn primary" onclick="location.href=\'xiangqi.html?mode=ai\'">再来一局</button>';
   } else {
-    ex.innerHTML = '<div class="tbd-box small">对局结束后（待定 R12）：双方留在房间，两人都点“再来一局”就开始新一局，红黑互换；任一方离开，房间关闭。</div>';
+    ex.innerHTML = '<div class="tbd-box ok small">对局结束后（已定 R12，第 2 轮）：双方留在房间，两人都点“再来一局”就开始新一局，红黑互换；任一方离开，房间关闭。</div>';
     a.innerHTML = '<button class="btn" onclick="location.href=\'lobby.html\'">离开房间</button><button class="btn primary" onclick="this.disabled=true;this.textContent=\'等待' + oppName + '同意…\'">再来一局</button>';
   }
   document.getElementById('actions').innerHTML = '<div class="small muted">对局已结束：' + R[0] + '</div>';
@@ -385,8 +385,8 @@ function askResign() {
 /* ===== 初始化各状态 ===== */
 document.getElementById('room-title').textContent = mode === 'ai' ? '和电脑对战 · 盲棋' : (st === 'joined' ? '老王的房间 · 联机对局' : '小明的房间 · 联机对局');
 document.getElementById('room-sub').innerHTML = mode === 'ai'
-  ? '你执红先走 <span class="tbd">待定 R3</span> · 每步 60 秒 · 不计积分'
-  : '房主执红先走 <span class="tbd">待定 R2</span> · 每步 60 秒 · 胜 +10 / 负 -10 / 和棋不变';
+  ? '你执红先走 <span class="tbd ok">已定 R3</span> · 每步 60 秒 · 不计积分'
+  : '房主执红先走 <span class="tbd ok">已定 R2</span> · 每步 60 秒 · 胜 +10 / 负 -10 / 和棋不变';
 P.topbar({ loggedIn: true, score: scoreBefore });
 function startNormal() {
   st = st === 'waiting' ? 'normal' : st;
@@ -400,9 +400,9 @@ function showWaiting() {
   document.getElementById('bar-opp').style.display = 'none'; document.getElementById('bar-me').style.display = 'none';
   document.getElementById('board-holder').innerHTML = '<div class="waiting"><div class="spinner"></div><h2 style="margin:0">等待对手加入…</h2>' +
     '<div class="muted">房间已出现在大厅的房间列表中，其他玩家加入后自动开局。</div>' +
-    '<div class="muted small">你是房主，执红先走 <span class="tbd">待定 R2</span></div>' +
+    '<div class="muted small">你是房主，执红先走 <span class="tbd ok">已定 R2</span></div>' +
     '<button class="btn" onclick="location.href=\'lobby.html\'">离开房间</button>' +
-    '<div class="small muted">离开后房间关闭 <span class="tbd">待定 R6</span></div></div>';
+    '<div class="small muted">离开后房间关闭 <span class="tbd ok">已定 R6</span></div></div>';
   document.getElementById('actions').innerHTML = '<div class="small muted">对局开始后可以认输。</div>';
   hint('等待对手加入。');
 }
