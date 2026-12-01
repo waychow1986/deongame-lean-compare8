@@ -20,7 +20,7 @@
     "errorLogRules": [
       {
         "name": "app-error-log",
-        "type": "structured",
+        "kind": "structured",
         "field": "level",
         "values": [ "error", "fatal" ],
         "messageField": "msg",
@@ -28,7 +28,7 @@
       },
       {
         "name": "app-warn-burst",
-        "type": "structured",
+        "kind": "structured",
         "field": "level",
         "values": [ "warn" ],
         "messageField": "msg",
@@ -37,7 +37,7 @@
       },
       {
         "name": "node-fatal",
-        "type": "pattern",
+        "kind": "pattern",
         "pattern": "FATAL ERROR: (?<message>.+)",
         "severity": "high"
       }

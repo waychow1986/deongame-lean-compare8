@@ -508,9 +508,9 @@ HandRank = "straight-flush"|"four-of-a-kind"|"full-house"|"flush"|"straight"|"th
 - 一个服务 `web`：构建上下文 `.`、构建文件 `Dockerfile`、端口 8080、健康检查 `/healthz`（含数据库连通）、对外。只能单实例（房间状态在内存）。
 - `testIdentities`：`TEST_HOOKS_TOKEN`——端到端用例、冒烟与核验调用造数入口用；值与同名应用机密的 test 值相同。测试账号由用例自建，不预置。
 - `operations.errorLogRules`：
-  - `app-error-log`（structured，`level` ∈ `error`/`fatal`，消息字段 `msg`，高）——应用捕获到的未预期错误、数据库结算失败、进程级未捕获异常；
-  - `app-warn-burst`（structured，`level=warn`，5 分钟内 20 次才报，低）——例如数据库重连、实时连接异常频繁；
-  - `node-fatal`（pattern `FATAL ERROR: (?<message>.+)`，高）——Node 运行时的致命错误（例如内存耗尽），它不经应用日志器、不是 JSON。
+  - `app-error-log`（`kind: structured`，`level` ∈ `error`/`fatal`，消息字段 `msg`，高）——应用捕获到的未预期错误、数据库结算失败、进程级未捕获异常；
+  - `app-warn-burst`（`kind: structured`，`level=warn`，5 分钟内 20 次才报，低）——例如数据库重连、实时连接异常频繁；
+  - `node-fatal`（`kind: pattern`，`pattern` 为 `FATAL ERROR: (?<message>.+)`，高）——Node 运行时的致命错误（例如内存耗尽），它不经应用日志器、不是 JSON。
   - 应用日志写法因此约定为：每行一个 JSON 对象，字段 `time`、`level`（小写字符串）、`msg`，再加 `event`、`roomId`、`userId` 等；业务上可预期的拒绝（走法违规、口令错误）记 `info`，不记 `warn`/`error`。
 
 ### 7.3 镜像（`Dockerfile`）
@@ -568,7 +568,7 @@ HandRank = "straight-flush"|"four-of-a-kind"|"full-house"|"flush"|"straight"|"th
 | R-2 | 房间与对局只在内存：服务重启或重新部署时，进行中的对局与房间丢失（账号、积分、余额不受影响，已结束的结算已落库） | 重启瞬间在玩的人要重新开房 | 规格没有要求跨重启保留对局；按最简单做法接受，部署声明写明只能单实例。若技术负责人要求跨重启保留，需要另做持久化，工作量明显增加 |
 | R-3 | 象棋“等待对手”的房间，房主关掉页面后房间仍留在大厅列表里，直到房主回来离开；之后有人加入就开局，房主 60 秒内没回来会判负扣分 | 少数情况下出现“僵尸”房间与房主意外判负 | 规格只对“对局中”掉线做了规定（FR-044），本计划不自行增加关闭规则；如需要，建议在验收时提出新需求（例如“等待中的房主掉线超过 60 秒房间自动关闭”） |
 | R-4 | 断网（而不是关页面）时，服务端最多约 20 秒（心跳 10+10 秒）才能发现断开，此后才开始 60 秒回连计时 | 实际可回连时间比 60 秒略长 | 关页面、退出登录、被顶替都是立即发现；断网检测靠心跳无法做到 0 延迟，按通行做法接受 |
-| R-5 | 部署声明中 `errorLogRules` 的规则类型字段名（本计划用 `type: structured/pattern`）在参考资料中没有给出确切写法 | 交接时可能被拒收 | 被拒时按平台给出的字段位置改名，规则内容不变 |
+| R-5 | （已关闭）部署声明中 `errorLogRules` 的规则类型字段名：首版用了 `type`，平台检查指出应为 `kind`，已改为 `kind: structured/pattern`，规则内容不变 | 无 | 已按平台检查反馈修正 |
 | R-6 | `TEST_HOOKS_TOKEN` 同时出现在依赖声明 `secrets`（服务需要它来校验）和部署声明 `testIdentities`（测试与核验需要它）中 | 平台若不允许同名，会拒收其中一处 | 被拒时去掉 `testIdentities` 中的这一项——依赖声明中应用机密的 test 值本来也注入 `functionalTests` 与核验（`runtime/candidate.md`、`runtime/independent-test.md`），用例照常读取 `AIDH_SECRET_TEST_HOOKS_TOKEN` |
 
 ### 9.2 待验证假设
