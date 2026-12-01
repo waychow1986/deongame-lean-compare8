@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>中国象棋（盲棋） · DeonGame</title><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/xiangqi.css"></head>
+<body>
+<header class="topbar" id="topbar"><a class="logo" href="/lobby">Deon<span>Game</span></a></header>
+<main class="game-wrap">
+  <div class="board-card">
+    <div id="top-banner"></div>
+    <div class="player-bar" id="bar-opp"></div>
+    <div id="board-holder"><div class="waiting"><div class="spinner"></div><div class="muted">正在进入房间…</div></div></div>
+    <div class="player-bar" id="bar-me"></div>
+  </div>
+  <aside class="side-panel">
+    <div class="card">
+      <h4 id="room-title">盲棋</h4>
+      <div class="small muted" id="room-sub"></div>
+    </div>
+    <div class="card"><h4>提示</h4><div class="hintbox" id="hint" role="status" data-testid="hint" aria-live="polite"></div></div>
+    <div class="card"><h4>被吃的棋子</h4>
+      <div class="small muted">对方吃掉的我方棋子</div><div class="cap-list" data-testid="captured-mine"></div>
+      <div class="small muted" style="margin-top:6px">我方吃掉的对方棋子</div><div class="cap-list" data-testid="captured-theirs"></div>
+      <div class="small muted" style="margin-top:6px">带“暗”标的是未翻开就被吃掉的暗子，已对双方亮出身份。</div>
+    </div>
+    <div class="card"><h4 id="log-title">着法记录</h4><div class="log"><ol role="list" aria-labelledby="log-title" id="log"></ol></div></div>
+    <div class="card" id="actions"></div>
+  </aside>
+</main>
+<script type="module" src="/js/xiangqi.js"></script>
+</body>
+</html>

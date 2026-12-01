@@ -54,28 +54,34 @@ src/server/
   config.ts                        只从环境变量读取：PORT（缺省 8080）、AIDH_DEP_GAME_DB_*、AIDH_SECRET_TEST_HOOKS_TOKEN
   log.ts                           JSON 行日志
   clock.ts                         Clock 接口（now()、setTimeout），生产用系统时钟，测试用假时钟
-  db/pool.ts  db/schema.sql  db/users.ts  db/sessions.ts  db/settlements.ts
+  db/pool.ts  db/schema.ts（建表 SQL 内嵌为字符串，构建产物无需另外复制 .sql）  db/users.ts  db/sessions.ts
+                                   （结算的幂等写入放在 services/*，没有单独的 db/settlements.ts）
   auth/password.ts  auth/session.ts  auth/validate.ts（FR-002 规则）
   http/app.ts                      Express 装配、错误处理、安全响应头
-  http/contract.ts                 接口契约的 zod 模式与类型（§4），前端只引用其中的类型
+  http/contract.ts                 接口契约的 zod 请求模式（§4）
+  http/contract-types.ts           接口契约的 TypeScript 类型（前后端共用，前端只引用这一个文件）
+  http/context.ts                  路由共用的依赖（库、时钟、推送、房间表）
   http/errors.ts                   ApiError(code, status, message, details) 与统一错误体
   http/pages.ts                    页面路由与未登录跳转（FR-007）
   http/auth-routes.ts  http/room-routes.ts  http/xiangqi-routes.ts  http/poker-routes.ts
   http/test-hooks.ts               测试造数入口（§6.4），未配置令牌时不挂载
   realtime/socket.ts               Socket.IO：Cookie 鉴权、房间订阅、在线状态、推送
+  realtime/cookie.ts               握手 Cookie 解析
+  rooms/types.ts                   Room、Hub、RoomContext 接口
   rooms/registry.ts                房间表、一人一房（FR-014）、大厅列表（FR-011、FR-012）、房间队列
   rooms/deadlines.ts               房间计时器
   rooms/xiangqi-room.ts            象棋房间状态机（联机/人机、开局、再来一局、掉线、结算）
   rooms/poker-room.ts              德州房间状态机（座位、电脑、开始、每手循环、掉线、离开、结算）
   games/xiangqi/board.ts           坐标（ICCS）、初始位置、位置类型
   games/xiangqi/setup.ts           随机布局（FR-021），随机源可注入
-  games/xiangqi/rules.ts           走法生成、将军、照面、合法着、终局判定
+  games/xiangqi/rules.ts           走法生成、将军、照面、合法着
+  games/xiangqi/game.ts            一局的引擎状态：走棋、翻开、吃子亮身份、终局判定
   games/xiangqi/view.ts            按观看者裁剪快照（不含暗子身份）
   games/xiangqi/bot.ts             电脑走棋
   games/poker/cards.ts             牌、洗牌（crypto.randomInt），可注入牌序
   games/poker/evaluator.ts         7 选 5 牌型评估与比较
   games/poker/hand.ts              一手牌的状态机：盲注、发牌、下注轮、摊牌、分池
-  games/poker/view.ts              按观看者裁剪快照
+  games/poker/view.ts              底牌可见性、当前牌型、电脑可见信息（座位与一手的快照组装在 rooms/poker-room.ts）
   games/poker/bot.ts               电脑行动
   services/xiangqi-scoring.ts      AC11/AC19 计分（事务 + 幂等）
   services/poker-settlement.ts     AC14 余额结算（事务 + 幂等）
@@ -84,9 +90,11 @@ src/client/
   pages/login.ts  pages/register.ts  pages/lobby.ts  pages/xiangqi.ts  pages/poker.ts
 public/
   login.html  register.html  lobby.html  xiangqi.html  poker.html   页面外壳（结构取自原型）
-  css/style.css                    取自原型第 3 轮 style.css，加上各页面原型内联样式
+  css/style.css                    取自原型第 3 轮 style.css（公共样式）
+  css/lobby.css  css/xiangqi.css  css/poker.css   各页面原型内联样式，按页面分文件
   js/                              构建产物（.gitignore）
 test/unit/xiangqi/*.test.ts  test/unit/poker/*.test.ts  test/unit/auth/*.test.ts  test/unit/rooms/*.test.ts
+test/unit/clock.test.ts
 test/integration/*.test.ts  test/integration/support/*.ts
 e2e/playwright.config.ts  e2e/support/*.ts  e2e/*.spec.ts
 docs/dependencies.json  docs/deployment.json  deploy/probe/game-db.sh   （本计划已写出）
