@@ -1,0 +1,347 @@
+{
+  "game": "xiangqi",
+  "roomId": "ml2eyfssef",
+  "name": "t_ae4t2u5w7d的房间",
+  "mode": "online",
+  "status": "playing",
+  "serverNow": "2026-12-01T08:44:16.668Z",
+  "you": {
+    "side": "red"
+  },
+  "players": {
+    "red": {
+      "username": "t_ae4t2u5w7d",
+      "isBot": false,
+      "xiangqiScore": 1000,
+      "connected": true,
+      "reconnectDeadline": null
+    },
+    "black": {
+      "username": "t_bmoioad53k",
+      "isBot": false,
+      "xiangqiScore": 1000,
+      "connected": true,
+      "reconnectDeadline": null
+    }
+  },
+  "gameNo": 1,
+  "board": [
+    {
+      "square": "a0",
+      "side": "red",
+      "hidden": true,
+      "positionType": "rook",
+      "type": null
+    },
+    {
+      "square": "b0",
+      "side": "red",
+      "hidden": true,
+      "positionType": "horse",
+      "type": null
+    },
+    {
+      "square": "c0",
+      "side": "red",
+      "hidden": true,
+      "positionType": "elephant",
+      "type": null
+    },
+    {
+      "square": "d0",
+      "side": "red",
+      "hidden": true,
+      "positionType": "advisor",
+      "type": null
+    },
+    {
+      "square": "e0",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "king"
+    },
+    {
+      "square": "f0",
+      "side": "red",
+      "hidden": true,
+      "positionType": "advisor",
+      "type": null
+    },
+    {
+      "square": "g0",
+      "side": "red",
+      "hidden": true,
+      "positionType": "elephant",
+      "type": null
+    },
+    {
+      "square": "h0",
+      "side": "red",
+      "hidden": true,
+      "positionType": "horse",
+      "type": null
+    },
+    {
+      "square": "i0",
+      "side": "red",
+      "hidden": true,
+      "positionType": "rook",
+      "type": null
+    },
+    {
+      "square": "b2",
+      "side": "red",
+      "hidden": true,
+      "positionType": "cannon",
+      "type": null
+    },
+    {
+      "square": "h2",
+      "side": "red",
+      "hidden": true,
+      "positionType": "cannon",
+      "type": null
+    },
+    {
+      "square": "a3",
+      "side": "red",
+      "hidden": true,
+      "positionType": "pawn",
+      "type": null
+    },
+    {
+      "square": "c3",
+      "side": "red",
+      "hidden": true,
+      "positionType": "pawn",
+      "type": null
+    },
+    {
+      "square": "e3",
+      "side": "red",
+      "hidden": true,
+      "positionType": "pawn",
+      "type": null
+    },
+    {
+      "square": "g3",
+      "side": "red",
+      "hidden": true,
+      "positionType": "pawn",
+      "type": null
+    },
+    {
+      "square": "i3",
+      "side": "red",
+      "hidden": true,
+      "positionType": "pawn",
+      "type": null
+    },
+    {
+      "square": "a6",
+      "side": "black",
+      "hidden": true,
+      "positionType": "pawn",
+      "type": null
+    },
+    {
+      "square": "c6",
+      "side": "black",
+      "hidden": true,
+      "positionType": "pawn",
+      "type": null
+    },
+    {
+      "square": "e6",
+      "side": "black",
+      "hidden": true,
+      "positionType": "pawn",
+      "type": null
+    },
+    {
+      "square": "g6",
+      "side": "black",
+      "hidden": true,
+      "positionType": "pawn",
+      "type": null
+    },
+    {
+      "square": "i6",
+      "side": "black",
+      "hidden": true,
+      "positionType": "pawn",
+      "type": null
+    },
+    {
+      "square": "b7",
+      "side": "black",
+      "hidden": true,
+      "positionType": "cannon",
+      "type": null
+    },
+    {
+      "square": "h7",
+      "side": "black",
+      "hidden": true,
+      "positionType": "cannon",
+      "type": null
+    },
+    {
+      "square": "a9",
+      "side": "black",
+      "hidden": true,
+      "positionType": "rook",
+      "type": null
+    },
+    {
+      "square": "b9",
+      "side": "black",
+      "hidden": true,
+      "positionType": "horse",
+      "type": null
+    },
+    {
+      "square": "c9",
+      "side": "black",
+      "hidden": true,
+      "positionType": "elephant",
+      "type": null
+    },
+    {
+      "square": "d9",
+      "side": "black",
+      "hidden": true,
+      "positionType": "advisor",
+      "type": null
+    },
+    {
+      "square": "e9",
+      "side": "black",
+      "hidden": false,
+      "positionType": null,
+      "type": "king"
+    },
+    {
+      "square": "f9",
+      "side": "black",
+      "hidden": true,
+      "positionType": "advisor",
+      "type": null
+    },
+    {
+      "square": "g9",
+      "side": "black",
+      "hidden": true,
+      "positionType": "elephant",
+      "type": null
+    },
+    {
+      "square": "h9",
+      "side": "black",
+      "hidden": true,
+      "positionType": "horse",
+      "type": null
+    },
+    {
+      "square": "i9",
+      "side": "black",
+      "hidden": true,
+      "positionType": "rook",
+      "type": null
+    }
+  ],
+  "turn": "red",
+  "moveNumber": 0,
+  "turnDeadline": "2026-12-01T08:45:13.785Z",
+  "inCheck": null,
+  "legalMoves": {
+    "a0": [
+      "a1",
+      "a2"
+    ],
+    "b0": [
+      "c2",
+      "a2"
+    ],
+    "c0": [
+      "e2",
+      "a2"
+    ],
+    "d0": [
+      "e1"
+    ],
+    "e0": [
+      "e1"
+    ],
+    "f0": [
+      "e1"
+    ],
+    "g0": [
+      "i2",
+      "e2"
+    ],
+    "h0": [
+      "i2",
+      "g2"
+    ],
+    "i0": [
+      "i1",
+      "i2"
+    ],
+    "b2": [
+      "c2",
+      "d2",
+      "e2",
+      "f2",
+      "g2",
+      "a2",
+      "b3",
+      "b4",
+      "b5",
+      "b6",
+      "b9",
+      "b1"
+    ],
+    "h2": [
+      "i2",
+      "g2",
+      "f2",
+      "e2",
+      "d2",
+      "c2",
+      "h3",
+      "h4",
+      "h5",
+      "h6",
+      "h9",
+      "h1"
+    ],
+    "a3": [
+      "a4"
+    ],
+    "c3": [
+      "c4"
+    ],
+    "e3": [
+      "e4"
+    ],
+    "g3": [
+      "g4"
+    ],
+    "i3": [
+      "i4"
+    ]
+  },
+  "lastMove": null,
+  "moves": [],
+  "captured": {
+    "red": [],
+    "black": []
+  },
+  "result": null,
+  "rematch": {
+    "red": false,
+    "black": false
+  }
+}

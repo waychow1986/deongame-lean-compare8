@@ -1,0 +1,15 @@
+{
+  "options": {
+    "canFold": true,
+    "canCheck": false,
+    "callAmount": 700,
+    "canRaise": false,
+    "minRaiseTo": 1000,
+    "maxRaiseTo": 1000,
+    "handRankName": "高牌"
+  },
+  "buttons": [
+    "弃牌",
+    "全下 1,000"
+  ]
+}

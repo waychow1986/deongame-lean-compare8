@@ -1,0 +1,470 @@
+{
+  "game": "xiangqi",
+  "roomId": "jzv9ju0pxa",
+  "name": "t_arwmpxs9na的房间",
+  "mode": "online",
+  "status": "playing",
+  "serverNow": "2026-12-01T08:46:05.679Z",
+  "you": {
+    "side": "red"
+  },
+  "players": {
+    "red": {
+      "username": "t_arwmpxs9na",
+      "isBot": false,
+      "xiangqiScore": 1000,
+      "connected": true,
+      "reconnectDeadline": null
+    },
+    "black": {
+      "username": "t_bq49v9x6mc",
+      "isBot": false,
+      "xiangqiScore": 1000,
+      "connected": true,
+      "reconnectDeadline": null
+    }
+  },
+  "gameNo": 1,
+  "board": [
+    {
+      "square": "e0",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "king"
+    },
+    {
+      "square": "f0",
+      "side": "red",
+      "hidden": true,
+      "positionType": "advisor",
+      "type": null
+    },
+    {
+      "square": "g0",
+      "side": "red",
+      "hidden": true,
+      "positionType": "elephant",
+      "type": null
+    },
+    {
+      "square": "h0",
+      "side": "red",
+      "hidden": true,
+      "positionType": "horse",
+      "type": null
+    },
+    {
+      "square": "i0",
+      "side": "red",
+      "hidden": true,
+      "positionType": "rook",
+      "type": null
+    },
+    {
+      "square": "e1",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "rook"
+    },
+    {
+      "square": "a2",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "rook"
+    },
+    {
+      "square": "c2",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "pawn"
+    },
+    {
+      "square": "e2",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "horse"
+    },
+    {
+      "square": "h2",
+      "side": "red",
+      "hidden": true,
+      "positionType": "cannon",
+      "type": null
+    },
+    {
+      "square": "a3",
+      "side": "red",
+      "hidden": true,
+      "positionType": "pawn",
+      "type": null
+    },
+    {
+      "square": "c3",
+      "side": "red",
+      "hidden": true,
+      "positionType": "pawn",
+      "type": null
+    },
+    {
+      "square": "e3",
+      "side": "red",
+      "hidden": true,
+      "positionType": "pawn",
+      "type": null
+    },
+    {
+      "square": "i3",
+      "side": "red",
+      "hidden": true,
+      "positionType": "pawn",
+      "type": null
+    },
+    {
+      "square": "g4",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "elephant"
+    },
+    {
+      "square": "c5",
+      "side": "black",
+      "hidden": false,
+      "positionType": null,
+      "type": "rook"
+    },
+    {
+      "square": "g5",
+      "side": "black",
+      "hidden": false,
+      "positionType": null,
+      "type": "pawn"
+    },
+    {
+      "square": "i5",
+      "side": "black",
+      "hidden": false,
+      "positionType": null,
+      "type": "cannon"
+    },
+    {
+      "square": "b6",
+      "side": "black",
+      "hidden": false,
+      "positionType": null,
+      "type": "advisor"
+    },
+    {
+      "square": "e6",
+      "side": "black",
+      "hidden": true,
+      "positionType": "pawn",
+      "type": null
+    },
+    {
+      "square": "b7",
+      "side": "black",
+      "hidden": true,
+      "positionType": "cannon",
+      "type": null
+    },
+    {
+      "square": "h7",
+      "side": "black",
+      "hidden": true,
+      "positionType": "cannon",
+      "type": null
+    },
+    {
+      "square": "i7",
+      "side": "black",
+      "hidden": false,
+      "positionType": null,
+      "type": "pawn"
+    },
+    {
+      "square": "a9",
+      "side": "black",
+      "hidden": true,
+      "positionType": "rook",
+      "type": null
+    },
+    {
+      "square": "b9",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "cannon"
+    },
+    {
+      "square": "c9",
+      "side": "black",
+      "hidden": true,
+      "positionType": "elephant",
+      "type": null
+    },
+    {
+      "square": "d9",
+      "side": "black",
+      "hidden": true,
+      "positionType": "advisor",
+      "type": null
+    },
+    {
+      "square": "e9",
+      "side": "black",
+      "hidden": false,
+      "positionType": null,
+      "type": "king"
+    },
+    {
+      "square": "f9",
+      "side": "black",
+      "hidden": true,
+      "positionType": "advisor",
+      "type": null
+    },
+    {
+      "square": "g9",
+      "side": "black",
+      "hidden": true,
+      "positionType": "elephant",
+      "type": null
+    },
+    {
+      "square": "i9",
+      "side": "black",
+      "hidden": true,
+      "positionType": "rook",
+      "type": null
+    }
+  ],
+  "turn": "red",
+  "moveNumber": 12,
+  "turnDeadline": "2026-12-01T08:47:04.667Z",
+  "inCheck": null,
+  "legalMoves": {
+    "e0": [
+      "d0"
+    ],
+    "g0": [
+      "i2"
+    ],
+    "h0": [
+      "i2",
+      "g2"
+    ],
+    "i0": [
+      "i1",
+      "i2"
+    ],
+    "e1": [
+      "f1",
+      "g1",
+      "h1",
+      "i1",
+      "d1",
+      "c1",
+      "b1",
+      "a1"
+    ],
+    "a2": [
+      "b2",
+      "a1",
+      "a0"
+    ],
+    "e2": [
+      "g3",
+      "g1",
+      "c1"
+    ],
+    "h2": [
+      "i2",
+      "g2",
+      "f2",
+      "h3",
+      "h4",
+      "h5",
+      "h6",
+      "h1"
+    ],
+    "a3": [
+      "a4"
+    ],
+    "c3": [
+      "c4"
+    ],
+    "e3": [
+      "e4"
+    ],
+    "i3": [
+      "i4"
+    ],
+    "g4": [
+      "i6",
+      "i2",
+      "e6"
+    ],
+    "b9": [
+      "d9",
+      "b8",
+      "b6"
+    ]
+  },
+  "lastMove": {
+    "n": 12,
+    "side": "black",
+    "from": "a5",
+    "to": "b6",
+    "movedAs": "advisor",
+    "revealed": null,
+    "captured": null,
+    "check": false
+  },
+  "moves": [
+    {
+      "n": 12,
+      "side": "black",
+      "from": "a5",
+      "to": "b6",
+      "movedAs": "advisor",
+      "revealed": null,
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 11,
+      "side": "red",
+      "from": "g3",
+      "to": "g4",
+      "movedAs": "pawn",
+      "revealed": "elephant",
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 10,
+      "side": "black",
+      "from": "h9",
+      "to": "i7",
+      "movedAs": "horse",
+      "revealed": "pawn",
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 9,
+      "side": "red",
+      "from": "a0",
+      "to": "a2",
+      "movedAs": "rook",
+      "revealed": "rook",
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 8,
+      "side": "black",
+      "from": "i6",
+      "to": "i5",
+      "movedAs": "pawn",
+      "revealed": "cannon",
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 7,
+      "side": "red",
+      "from": "d0",
+      "to": "e1",
+      "movedAs": "advisor",
+      "revealed": "rook",
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 6,
+      "side": "black",
+      "from": "g6",
+      "to": "g5",
+      "movedAs": "pawn",
+      "revealed": "pawn",
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 5,
+      "side": "red",
+      "from": "c0",
+      "to": "e2",
+      "movedAs": "elephant",
+      "revealed": "horse",
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 4,
+      "side": "black",
+      "from": "c6",
+      "to": "c5",
+      "movedAs": "pawn",
+      "revealed": "rook",
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 3,
+      "side": "red",
+      "from": "b2",
+      "to": "b9",
+      "movedAs": "cannon",
+      "revealed": "cannon",
+      "captured": {
+        "side": "black",
+        "type": "cannon",
+        "wasHidden": true
+      },
+      "check": false
+    },
+    {
+      "n": 2,
+      "side": "black",
+      "from": "a6",
+      "to": "a5",
+      "movedAs": "pawn",
+      "revealed": "advisor",
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 1,
+      "side": "red",
+      "from": "b0",
+      "to": "c2",
+      "movedAs": "horse",
+      "revealed": "pawn",
+      "captured": null,
+      "check": false
+    }
+  ],
+  "captured": {
+    "red": [],
+    "black": [
+      {
+        "side": "black",
+        "type": "cannon",
+        "wasHidden": true
+      }
+    ]
+  },
+  "result": null,
+  "rematch": {
+    "red": false,
+    "black": false
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "game": "xiangqi",
+  "roomId": "zttk0h5nc1",
+  "name": "t_sa0s0oa8fb的房间",
+  "mode": "online",
+  "status": "ended",
+  "serverNow": "2026-12-01T08:48:27.551Z",
+  "you": {
+    "side": "black"
+  },
+  "players": {
+    "red": {
+      "username": "t_sa0s0oa8fb",
+      "isBot": false,
+      "xiangqiScore": 1010,
+      "connected": true,
+      "reconnectDeadline": null
+    },
+    "black": {
+      "username": "t_sbdva0ygao",
+      "isBot": false,
+      "xiangqiScore": 990,
+      "connected": true,
+      "reconnectDeadline": null
+    }
+  },
+  "gameNo": 1,
+  "board": [
+    {
+      "square": "e0",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "king"
+    },
+    {
+      "square": "a8",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "rook"
+    },
+    {
+      "square": "d9",
+      "side": "black",
+      "hidden": false,
+      "positionType": null,
+      "type": "king"
+    }
+  ],
+  "turn": "black",
+  "moveNumber": 1,
+  "turnDeadline": null,
+  "inCheck": null,
+  "legalMoves": null,
+  "lastMove": {
+    "n": 1,
+    "side": "red",
+    "from": "a7",
+    "to": "a8",
+    "movedAs": "rook",
+    "revealed": null,
+    "captured": null,
+    "check": false
+  },
+  "moves": [
+    {
+      "n": 1,
+      "side": "red",
+      "from": "a7",
+      "to": "a8",
+      "movedAs": "rook",
+      "revealed": null,
+      "captured": null,
+      "check": false
+    }
+  ],
+  "captured": {
+    "red": [],
+    "black": []
+  },
+  "result": {
+    "winner": "red",
+    "reason": "stalemate",
+    "scored": true,
+    "scores": {
+      "red": {
+        "before": 1000,
+        "after": 1010,
+        "delta": 10
+      },
+      "black": {
+        "before": 1000,
+        "after": 990,
+        "delta": -10
+      }
+    }
+  },
+  "rematch": {
+    "red": false,
+    "black": false
+  }
+}

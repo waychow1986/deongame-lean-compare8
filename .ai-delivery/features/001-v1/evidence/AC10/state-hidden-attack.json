@@ -1,0 +1,99 @@
+{
+  "game": "xiangqi",
+  "roomId": "ywoujf1opn",
+  "name": "t_cav1dcg2yc的房间",
+  "mode": "online",
+  "status": "playing",
+  "serverNow": "2026-12-01T08:48:30.777Z",
+  "you": {
+    "side": "red"
+  },
+  "players": {
+    "red": {
+      "username": "t_cav1dcg2yc",
+      "isBot": false,
+      "xiangqiScore": 1000,
+      "connected": true,
+      "reconnectDeadline": null
+    },
+    "black": {
+      "username": "t_cb4zxlic00",
+      "isBot": false,
+      "xiangqiScore": 1000,
+      "connected": true,
+      "reconnectDeadline": null
+    }
+  },
+  "gameNo": 1,
+  "board": [
+    {
+      "square": "d1",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "rook"
+    },
+    {
+      "square": "e1",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "king"
+    },
+    {
+      "square": "f2",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "pawn"
+    },
+    {
+      "square": "a6",
+      "side": "black",
+      "hidden": true,
+      "positionType": "pawn",
+      "type": null
+    },
+    {
+      "square": "h7",
+      "side": "black",
+      "hidden": true,
+      "positionType": "cannon",
+      "type": null
+    },
+    {
+      "square": "e9",
+      "side": "black",
+      "hidden": false,
+      "positionType": null,
+      "type": "king"
+    },
+    {
+      "square": "h9",
+      "side": "black",
+      "hidden": true,
+      "positionType": "horse",
+      "type": null
+    }
+  ],
+  "turn": "red",
+  "moveNumber": 0,
+  "turnDeadline": "2026-12-01T08:49:30.774Z",
+  "inCheck": null,
+  "legalMoves": {
+    "e1": [
+      "f1"
+    ]
+  },
+  "lastMove": null,
+  "moves": [],
+  "captured": {
+    "red": [],
+    "black": []
+  },
+  "result": null,
+  "rematch": {
+    "red": false,
+    "black": false
+  }
+}

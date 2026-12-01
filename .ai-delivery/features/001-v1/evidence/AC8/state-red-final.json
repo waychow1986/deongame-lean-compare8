@@ -1,0 +1,219 @@
+{
+  "game": "xiangqi",
+  "roomId": "efihv90np1",
+  "name": "t_8apxsgo5mo的房间",
+  "mode": "online",
+  "status": "playing",
+  "serverNow": "2026-12-01T08:47:38.441Z",
+  "you": {
+    "side": "red"
+  },
+  "players": {
+    "red": {
+      "username": "t_8apxsgo5mo",
+      "isBot": false,
+      "xiangqiScore": 1000,
+      "connected": true,
+      "reconnectDeadline": null
+    },
+    "black": {
+      "username": "t_8bwbzl8is7",
+      "isBot": false,
+      "xiangqiScore": 1000,
+      "connected": true,
+      "reconnectDeadline": null
+    }
+  },
+  "gameNo": 1,
+  "board": [
+    {
+      "square": "e0",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "king"
+    },
+    {
+      "square": "e3",
+      "side": "red",
+      "hidden": true,
+      "positionType": "pawn",
+      "type": null
+    },
+    {
+      "square": "e4",
+      "side": "black",
+      "hidden": false,
+      "positionType": null,
+      "type": "pawn"
+    },
+    {
+      "square": "b6",
+      "side": "black",
+      "hidden": false,
+      "positionType": null,
+      "type": "horse"
+    },
+    {
+      "square": "b7",
+      "side": "black",
+      "hidden": true,
+      "positionType": "cannon",
+      "type": null
+    },
+    {
+      "square": "c7",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "rook"
+    },
+    {
+      "square": "h7",
+      "side": "black",
+      "hidden": true,
+      "positionType": "cannon",
+      "type": null
+    },
+    {
+      "square": "e9",
+      "side": "black",
+      "hidden": false,
+      "positionType": null,
+      "type": "king"
+    },
+    {
+      "square": "g9",
+      "side": "red",
+      "hidden": false,
+      "positionType": null,
+      "type": "pawn"
+    }
+  ],
+  "turn": "black",
+  "moveNumber": 9,
+  "turnDeadline": "2026-12-01T08:48:37.420Z",
+  "inCheck": null,
+  "legalMoves": null,
+  "lastMove": {
+    "n": 9,
+    "side": "red",
+    "from": "c8",
+    "to": "c7",
+    "movedAs": "rook",
+    "revealed": null,
+    "captured": null,
+    "check": false
+  },
+  "moves": [
+    {
+      "n": 9,
+      "side": "red",
+      "from": "c8",
+      "to": "c7",
+      "movedAs": "rook",
+      "revealed": null,
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 8,
+      "side": "black",
+      "from": "e5",
+      "to": "e4",
+      "movedAs": "pawn",
+      "revealed": null,
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 7,
+      "side": "red",
+      "from": "h9",
+      "to": "g9",
+      "movedAs": "pawn",
+      "revealed": null,
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 6,
+      "side": "black",
+      "from": "e6",
+      "to": "e5",
+      "movedAs": "pawn",
+      "revealed": "pawn",
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 5,
+      "side": "red",
+      "from": "c2",
+      "to": "c8",
+      "movedAs": "rook",
+      "revealed": null,
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 4,
+      "side": "black",
+      "from": "a8",
+      "to": "b6",
+      "movedAs": "horse",
+      "revealed": null,
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 3,
+      "side": "red",
+      "from": "b0",
+      "to": "c2",
+      "movedAs": "horse",
+      "revealed": "rook",
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 2,
+      "side": "black",
+      "from": "a9",
+      "to": "a8",
+      "movedAs": "rook",
+      "revealed": "horse",
+      "captured": null,
+      "check": false
+    },
+    {
+      "n": 1,
+      "side": "red",
+      "from": "h2",
+      "to": "h9",
+      "movedAs": "cannon",
+      "revealed": "pawn",
+      "captured": {
+        "side": "black",
+        "type": "rook",
+        "wasHidden": true
+      },
+      "check": false
+    }
+  ],
+  "captured": {
+    "red": [],
+    "black": [
+      {
+        "side": "black",
+        "type": "rook",
+        "wasHidden": true
+      }
+    ]
+  },
+  "result": null,
+  "rematch": {
+    "red": false,
+    "black": false
+  }
+}
