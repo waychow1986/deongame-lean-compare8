@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "写出 DeonGame V1 编码计划：单个 Node.js/TypeScript 服务（Express + Socket.IO，房间状态在内存，账号/积分/余额存平台容器 PostgreSQL），字段级接口契约与数据模型、盲棋与德州引擎及电脑对手要点、无障碍名称与测试专用造数入口、AC1～AC19 对照的单元/集成/端到端测试与开发者命令，并写出依赖声明（game-db + 探测脚本、应用机密 TEST_HOOKS_TOKEN）与部署声明；推荐不拆分，附备选拆法；没有需要人决定的新问题，自定事项 D-3 与风险 R-2、R-3 请技术负责人批准时查看。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/001-v1/plan.md",
+    ".ai-delivery/features/001-v1/runtime/deployment.json",
+    "docs/dependencies.json",
+    "docs/deployment.json",
+    "deploy/probe/game-db.sh",
+    ".ai-delivery/features/001-v1/.state/results/NR-DLV-20261201-A9960465E059-0012.json"
+  ]
+}

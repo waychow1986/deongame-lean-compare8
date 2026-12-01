@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "services": [
+    {
+      "name": "web",
+      "description": "DeonGame 对战游戏大厅：一个 Node.js 进程同时提供网页、REST 接口（/api）与实时推送（Socket.IO，/socket.io），房间与对局状态在进程内存中，账号、积分与筹码余额存 game-db。只能单实例运行。",
+      "build": { "context": ".", "file": "Dockerfile" },
+      "port": 8080,
+      "healthPath": "/healthz",
+      "exposed": true
+    }
+  ],
+  "testIdentities": [
+    {
+      "name": "TEST_HOOKS_TOKEN",
+      "purpose": "端到端用例、冒烟与独立核验调用测试造数入口（/api/test/*）时放在请求头 X-Test-Hooks-Token 中；与依赖声明中同名应用机密的 test 值相同（服务用它校验）。测试账号不预置：用例经公开的注册接口自建以 t_ 开头的账号，用完经造数入口删除。"
+    }
+  ],
+  "operations": {
+    "errorLogRules": [
+      {
+        "name": "app-error-log",
+        "type": "structured",
+        "field": "level",
+        "values": [ "error", "fatal" ],
+        "messageField": "msg",
+        "severity": "high"
+      },
+      {
+        "name": "app-warn-burst",
+        "type": "structured",
+        "field": "level",
+        "values": [ "warn" ],
+        "messageField": "msg",
+        "severity": "low",
+        "threshold": { "windowMinutes": 5, "count": 20 }
+      },
+      {
+        "name": "node-fatal",
+        "type": "pattern",
+        "pattern": "FATAL ERROR: (?<message>.+)",
+        "severity": "high"
+      }
+    ]
+  }
+}
